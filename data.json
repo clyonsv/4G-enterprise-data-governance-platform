@@ -73,6 +73,13 @@
             "description": "Archivo ENG. Incluye proyección, recursos, listas, etc",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/mflorez_4garchitecture_com_co/IQCndZXfeWO_QZH15i-LILNgAexMWV3fcYUlhIeo0YvaQUo?e=u2CAd0",
             "icon": "excel"
+        },
+                {
+            "id": "9",
+            "title": "Presupuesto 2027",
+            "description": "Presupuesto inicial acordado para el año 2027",
+            "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/clyons_4garchitecture_com_co/IQAMqJExUUp6Q4dv6_SCGuA0AcOfY_DkTG3y8E68XHCSdIg?e=sl48PI",
+            "icon": "excel"
         }
     ],
     "bis": [
