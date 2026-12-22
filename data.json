@@ -18,69 +18,95 @@
             "image-url": "https://www.fineliscoaching.com/wp-content/uploads/2023/11/Sans-titre-10-x-6.023-cm-1024x616.png"
         }
     ],
+    "document-areas": [
+        { "id": "corporativo", "name": "Corporativo", "color": "#64748b" },
+        { "id": "architecture", "name": "Architecture", "color": "#1da1ff" },
+        { "id": "glazing", "name": "Glazing", "color": "#14b8a6" },
+        { "id": "cladding", "name": "Cladding", "color": "#f59e0b" },
+        { "id": "cms", "name": "CMS", "color": "#8b5cf6" },
+        { "id": "eng", "name": "ENG", "color": "#22c55e" }
+    ],
     "governance-documents": [
         {
             "id": "1",
             "title": "Seguimiento semanal 2026",
             "description": "Consolidado comité viernes",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/mflorez_4garchitecture_com_co/IQD66ZIIltCwT6uCChaOqLSqAcUgyUDyM6R853eFY4PhlD8?e=9jqcpT",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "corporativo",
+            "year": "2026"
         },
         {
             "id": "2",
             "title": "Presupuesto 2026",
             "description": "Presupuesto inicial acordado para el año 2026",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/dibarra_4garchitecture_com_co/IQAOSquQGCCWRLVE3GnhhYMrAWNz8_PSbB45d5CHf5H0ZDc?e=8kmHOi",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "corporativo",
+            "year": "2026"
         },
         {
             "id": "3",
             "title": "AR - PM's Projection Log",
             "description": "Archivo ARQ. Incluye proyección, recursos, listas, etc",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/mflorez_4garchitecture_com_co/IQB9CmRoT6-hTo-u390MOq3FAVJnTCnPKnmcvD3e-WcMzx4?e=JqEgSU",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "architecture",
+            "year": "2026"
         },
         {
             "id": "4",
             "title": "Seguimiento AR",
             "description": "Consolidado de Architecture",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/kcharris_4garchitecture_com_co/IQC9rLRuTGqfRoFC56dUE-RWAYuYAo7y39Fhijc_Wn0kLeE?e=nZqeXr",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "architecture",
+            "year": "2026"
         },
         {
             "id": "5",
             "title": "GLA - Proyeccion - 2026",
             "description": "Archivo GLA. Incluye proyección, recursos, listas, etc",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/mflorez_4garchitecture_com_co/IQDUSurHahj0Sbqdsb0_M4TUAS0ICz1xjHwmyDSqYPHVvvs?e=wz1f25",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "glazing",
+            "year": "2026"
         },
         {
             "id": "6",
             "title": "CLA - Proyección",
             "description": "Archivo CLA. Incluye proyección, recursos, listas, etc",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/lsanchez_4garchitecture_com_co/IQDjtXefHW7-S7247IijnU8VAfp2mK7VCghuVRwtZuUvoGY?e=o848eO",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "cladding",
+            "year": "2026"
         },
         {
             "id": "7",
             "title": "CMS - Proyección",
             "description": "Archivo CMS. Incluye proyección, recursos, listas, etc",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/lsanchez_4garchitecture_com_co/IQAbK3pBpNtYTKo1F_18_SbvAbG9NXls13K-GavhWE71eOU?e=bkN08H",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "cms",
+            "year": "2026"
         },
         {
             "id": "8",
             "title": "ENG Proyeccion - 2026",
             "description": "Archivo ENG. Incluye proyección, recursos, listas, etc",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/mflorez_4garchitecture_com_co/IQCndZXfeWO_QZH15i-LILNgAexMWV3fcYUlhIeo0YvaQUo?e=u2CAd0",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "eng",
+            "year": "2026"
         },
                 {
             "id": "9",
             "title": "Presupuesto 2027",
             "description": "Presupuesto inicial acordado para el año 2027",
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/clyons_4garchitecture_com_co/IQAMqJExUUp6Q4dv6_SCGuA0AcOfY_DkTG3y8E68XHCSdIg?e=sl48PI",
-            "icon": "excel"
+            "icon": "excel",
+            "area": "corporativo",
+            "year": "2027"
         }
     ],
     "bis": [

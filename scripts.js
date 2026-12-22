@@ -187,75 +187,8 @@ if(primaryButton){
 
 
 // =========================================
-// DOCUMENT SEARCH FILTER (with no-results placeholder)
+// DOCUMENT SEARCH: ver "DOCUMENT CENTER" mas abajo
 // =========================================
-
-const searchInput = document.querySelector('.document-search input');
-
-if(searchInput){
-
-    searchInput.addEventListener('keyup', () => {
-
-        const value = (searchInput.value || '').toLowerCase().trim();
-
-        const documents = document.querySelectorAll('.document-item');
-
-        let anyVisible = false;
-
-        documents.forEach((doc) => {
-
-            const text = doc.innerText.toLowerCase();
-
-            if(value === '' || text.includes(value)){
-
-                doc.style.display = 'flex';
-                anyVisible = true;
-
-            } else {
-
-                doc.style.display = 'none';
-
-            }
-
-        });
-
-        const container = document.getElementById('documentsList') || document.querySelector('.documents-list');
-        if(!container) return;
-
-        const existing = container.querySelector('.no-results');
-        if(existing) existing.remove();
-
-        if(!anyVisible){
-            const no = document.createElement('div');
-            no.className = 'no-results';
-            no.style.display = 'flex';
-            no.style.flexDirection = 'column';
-            no.style.alignItems = 'center';
-            no.style.justifyContent = 'center';
-            no.style.padding = '24px';
-            no.style.color = 'rgba(255,255,255,0.9)';
-            no.style.gap = '12px';
-
-            const img = document.createElement('img');
-            img.src = 'icons/no-result.svg';
-            img.alt = 'no results';
-            img.style.width = '64px';
-            img.style.height = '64px';
-
-            const msg = document.createElement('div');
-            msg.innerText = value ? `No results found for "${value}"` : 'No results found';
-            msg.style.fontSize = '16px';
-            msg.style.opacity = '0.95';
-
-            no.appendChild(img);
-            no.appendChild(msg);
-
-            container.appendChild(no);
-        }
-
-    });
-
-}
 
 
 // =========================================
@@ -928,69 +861,273 @@ if(areasBackButton){
 // =========================================
 
 // =========================================
-// RENDER GOVERNANCE DOCUMENTS FROM data.json
+// DOCUMENT CENTER (paneles por area + filtros de ano, area y busqueda)
 // =========================================
+// Todo sale de data.json:
+//   "document-areas": [ { "id", "name", "color" } ]   -> paneles y filtro de area
+//   "governance-documents": [ { ..., "area", "year" } ] -> documentos
+
+const docsState = { area:'', year:'', q:'' };
+let docsData = null;
+
+function normalizarTexto(texto){
+    return (texto || '').toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
+// Escribe el texto en el elemento y resalta lo que coincide con la busqueda
+// (sin importar mayusculas ni tildes). Usa nodos de texto: nada de HTML del JSON.
+function escribirResaltado(el, texto, q){
+    el.textContent = '';
+    texto = texto || '';
+    if(!q){
+        el.textContent = texto;
+        return;
+    }
+    let norm = '';
+    const mapa = [];
+    for(let i = 0; i < texto.length; i++){
+        const n = normalizarTexto(texto[i]);
+        for(const ch of n){
+            norm += ch;
+            mapa.push(i);
+        }
+    }
+    const idx = norm.indexOf(q);
+    if(idx < 0){
+        el.textContent = texto;
+        return;
+    }
+    const inicio = mapa[idx];
+    const fin = mapa[idx + q.length - 1] + 1;
+    const mark = document.createElement('mark');
+    mark.textContent = texto.slice(inicio, fin);
+    el.append(texto.slice(0, inicio), mark, texto.slice(fin));
+}
+
+function docCoincide(doc, filtros){
+    if(filtros.area && doc.area !== filtros.area) return false;
+    if(filtros.year && String(doc.year) !== filtros.year) return false;
+    if(filtros.q){
+        const texto = normalizarTexto(`${doc.title || ''} ${doc.description || ''}`);
+        if(!texto.includes(filtros.q)) return false;
+    }
+    return true;
+}
+
+function crearFilaDocumento(doc, q){
+    const fila = document.createElement(doc.url ? 'a' : 'div');
+    fila.className = 'docs-item';
+    if(doc.url){
+        fila.href = doc.url;
+        fila.target = '_blank';
+        fila.rel = 'noopener';
+    }
+    if(doc.id){
+        fila.id = `document-${doc.id}`;
+        fila.dataset.id = doc.id;
+    }
+    fila.title = doc.description ? `${doc.title} - ${doc.description}` : (doc.title || '');
+
+    const iconFile = (docsData.icons || {})[doc.icon] || '';
+    const img = document.createElement('img');
+    if(iconFile) img.src = `icons/${iconFile}`;
+    img.alt = doc.icon || '';
+
+    const texto = document.createElement('div');
+    texto.className = 'docs-item-text';
+
+    const titulo = document.createElement('div');
+    titulo.className = 'docs-item-title';
+    escribirResaltado(titulo, doc.title, q);
+
+    const meta = document.createElement('div');
+    meta.className = 'docs-item-meta';
+    if(doc.year){
+        const anio = document.createElement('span');
+        anio.className = 'docs-year';
+        anio.textContent = doc.year;
+        meta.appendChild(anio);
+    }
+    const desc = document.createElement('span');
+    escribirResaltado(desc, doc.description, q);
+    meta.appendChild(desc);
+
+    texto.appendChild(titulo);
+    texto.appendChild(meta);
+
+    const abrir = document.createElement('span');
+    abrir.className = 'docs-open';
+    abrir.textContent = 'Abrir \u2197';
+
+    fila.appendChild(img);
+    fila.appendChild(texto);
+    fila.appendChild(abrir);
+    return fila;
+}
+
+function crearBotonFiltro(clase, activo, alPresionar){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = clase + (activo ? ' on' : '');
+    btn.addEventListener('click', alPresionar);
+    return btn;
+}
+
+function dibujarFiltroAnios(){
+    const cont = document.getElementById('docsYears');
+    if(!cont) return;
+    cont.innerHTML = '';
+    ['', ...docsData.years].forEach(anio => {
+        const btn = crearBotonFiltro('docs-seg-btn', docsState.year === anio, () => {
+            docsState.year = anio;
+            dibujarDocumentos();
+        });
+        btn.textContent = anio || 'Todos';
+        cont.appendChild(btn);
+    });
+}
+
+function dibujarFiltroAreas(){
+    const cont = document.getElementById('docsAreas');
+    if(!cont) return;
+    cont.innerHTML = '';
+
+    const etiqueta = document.createElement('span');
+    etiqueta.className = 'docs-label';
+    etiqueta.textContent = '\u00c1rea';
+    cont.appendChild(etiqueta);
+
+    // Los conteos respetan el ano y la busqueda, no el area.
+    const base = { year:docsState.year, q:docsState.q, area:'' };
+    const contar = areaId => docsData.docs.filter(d => docCoincide(d, { ...base, area:areaId })).length;
+
+    const opciones = [{ id:'', name:'Todas', color:null }, ...docsData.areas];
+    opciones.forEach(area => {
+        const n = contar(area.id);
+        const btn = crearBotonFiltro('docs-chip', docsState.area === area.id, () => {
+            docsState.area = (docsState.area === area.id) ? '' : area.id;
+            dibujarDocumentos();
+        });
+        if(area.id && n === 0) btn.classList.add('vacio');
+        if(area.color){
+            const punto = document.createElement('i');
+            punto.style.background = area.color;
+            btn.appendChild(punto);
+        }
+        btn.append(area.name);
+        const cuenta = document.createElement('em');
+        cuenta.textContent = n;
+        btn.appendChild(cuenta);
+        cont.appendChild(btn);
+    });
+
+    if(docsState.area || docsState.year || docsState.q){
+        const limpiar = crearBotonFiltro('docs-clear', false, () => {
+            docsState.area = '';
+            docsState.year = '';
+            docsState.q = '';
+            const input = document.getElementById('docsSearch');
+            if(input) input.value = '';
+            dibujarDocumentos();
+        });
+        limpiar.textContent = 'Limpiar filtros \u2715';
+        cont.appendChild(limpiar);
+    }
+}
+
+function dibujarDocumentos(){
+    if(!docsData) return;
+
+    dibujarFiltroAnios();
+    dibujarFiltroAreas();
+
+    const grid = document.getElementById('documentsList');
+    if(!grid) return;
+    grid.innerHTML = '';
+
+    const visibles = docsData.docs.filter(d => docCoincide(d, docsState));
+
+    const contador = document.getElementById('docsCount');
+    if(contador){
+        contador.innerHTML = '';
+        const b = document.createElement('b');
+        b.textContent = visibles.length;
+        contador.append(b, ` de ${docsData.docs.length} documentos`);
+    }
+
+    if(visibles.length === 0){
+        const vacio = document.createElement('div');
+        vacio.className = 'no-results docs-empty';
+        const img = document.createElement('img');
+        img.src = 'icons/no-result.svg';
+        img.alt = 'sin resultados';
+        const msg = document.createElement('div');
+        msg.textContent = 'No hay documentos que coincidan con los filtros.';
+        vacio.appendChild(img);
+        vacio.appendChild(msg);
+        grid.appendChild(vacio);
+        return;
+    }
+
+    // Un panel por area, en el orden de "document-areas".
+    // Documentos con un area que no esta en la lista van a "Otros".
+    const idsAreas = docsData.areas.map(a => a.id);
+    const grupos = [...docsData.areas];
+    if(visibles.some(d => !idsAreas.includes(d.area))){
+        grupos.push({ id:'__otros', name:'Otros', color:'#94a3b8' });
+    }
+
+    grupos.forEach(area => {
+        const docs = visibles.filter(d => area.id === '__otros'
+            ? !idsAreas.includes(d.area)
+            : d.area === area.id);
+        if(!docs.length) return;
+
+        const panel = document.createElement('div');
+        panel.className = 'docs-panel';
+
+        const cabecera = document.createElement('div');
+        cabecera.className = 'docs-panel-head';
+        const punto = document.createElement('i');
+        punto.style.background = area.color || '#94a3b8';
+        const nombre = document.createElement('h3');
+        nombre.textContent = area.name;
+        const cuenta = document.createElement('span');
+        cuenta.textContent = docs.length;
+        cabecera.append(punto, nombre, cuenta);
+        panel.appendChild(cabecera);
+
+        docs.forEach(doc => panel.appendChild(crearFilaDocumento(doc, docsState.q)));
+        grid.appendChild(panel);
+    });
+}
 
 async function renderDocuments(){
     try{
-        const resp = await fetch('data.json');
-        if(!resp.ok) return;
-        const data = await resp.json();
-        const iconsMap = data.icons || {};
+        const data = await getPageData();
         const docs = data['governance-documents'] || [];
-        const container = document.getElementById('documentsList') || document.querySelector('.documents-list');
-        if(!container) return;
-        container.innerHTML = '';
+        const years = [...new Set(docs.map(d => d.year).filter(Boolean).map(String))].sort();
 
-        docs.forEach(doc => {
-            const item = document.createElement('div');
-            item.className = 'document-item';
-            if(doc.id){
-                item.id = `document-${doc.id}`;
-                item.dataset.id = doc.id;
-            }
+        docsData = {
+            icons: data.icons || {},
+            areas: data['document-areas'] || [],
+            docs,
+            years
+        };
 
-            const left = document.createElement('div');
-            left.style.display = 'flex';
-            left.style.alignItems = 'center';
-            left.style.gap = '12px';
-
-            const iconKey = doc.icon;
-            const iconFile = iconsMap[iconKey] || '';
-            const img = document.createElement('img');
-            if(iconFile){
-                img.src = `icons/${iconFile}`;
-            }
-            img.alt = iconKey || '';
-            img.style.width = '28px';
-            img.style.height = '28px';
-            img.style.objectFit = 'contain';
-
-            const text = document.createElement('div');
-            const h4 = document.createElement('h4');
-            h4.innerText = doc.title || '';
-            const span = document.createElement('span');
-            span.innerText = doc.description || '';
-            text.appendChild(h4);
-            text.appendChild(span);
-
-            left.appendChild(img);
-            left.appendChild(text);
-
-            const btn = document.createElement('button');
-            btn.innerText = 'Abrir';
-            if(doc.id){
-                btn.dataset.documentId = doc.id;
-            }
-            btn.addEventListener('click', () => {
-                if(doc.url) window.open(doc.url, '_blank');
+        const input = document.getElementById('docsSearch');
+        if(input && !input.dataset.listo){
+            input.dataset.listo = '1';
+            input.addEventListener('input', () => {
+                docsState.q = normalizarTexto(input.value.trim());
+                dibujarDocumentos();
             });
+        }
 
-            item.appendChild(left);
-            item.appendChild(btn);
-
-            container.appendChild(item);
-        });
+        dibujarDocumentos();
 
     } catch(err){
         console.error('renderDocuments error', err);
@@ -1015,7 +1152,7 @@ async function renderAreas(){
             item.style.backgroundSize = 'cover';
             item.style.backgroundPosition = 'center';
             item.style.backgroundRepeat = 'no-repeat';
-            item.style.minHeight = '260px';
+            item.style.minHeight = '200px';
             item.style.position = 'relative';
             item.style.cursor = 'pointer';
 

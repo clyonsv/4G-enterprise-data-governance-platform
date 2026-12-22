@@ -87,13 +87,29 @@
     </section>
     <!-- DOCUMENTS -->
     <section id="documents" class="section">
-      <div class="section-header">
-        <span class="section-tag"> DOCUMENT CENTER </span>
-        <h2>Governance Documents</h2>
+      <div class="section-header docs-header">
+        <div>
+          <span class="section-tag"> DOCUMENT CENTER </span>
+          <h2>Governance Documents</h2>
+          <p class="docs-subtitle">Archivos de seguimiento, proyección y presupuesto por línea de negocio.</p>
+        </div>
+        <div class="docs-count" id="docsCount"></div>
       </div>
-      <div class="document-search"><input type="text" placeholder="Search documentation..." /></div>
-      <div class="documents-list" id="documentsList">
-        <!-- Contenido generado dinámicamente desde data.json -->
+      <div class="docs-toolbar">
+        <div class="docs-row">
+          <label class="docs-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="docsSearch" placeholder="Buscar por nombre o descripción..." aria-label="Buscar documentos" />
+          </label>
+          <div class="docs-year-filter">
+            <span class="docs-label">Año</span>
+            <div class="docs-seg" id="docsYears"></div>
+          </div>
+        </div>
+        <div class="docs-row docs-areas" id="docsAreas"></div>
+      </div>
+      <div class="docs-grid" id="documentsList">
+        <!-- Paneles por área generados desde data.json -->
       </div>
     </section>
     <!-- AREAS -->

@@ -39,7 +39,7 @@ function terminar(){
 // 1. Que el archivo exista y sea JSON valido
 let texto;
 try{
-    texto = fs.readFileSync(archivo, 'utf8').replace(/^﻿/, '');
+    texto = fs.readFileSync(archivo, 'utf8').replace(/^\ufeff/, '');
 } catch(err){
     errores.push('No se encontro data.json en la raiz del repositorio.');
     terminar();
@@ -135,7 +135,29 @@ areas.forEach((area, i) => {
 });
 revisarIdsRepetidos(areas, 'areas-of-business');
 
-// 5. Documentos
+// 5. Areas de documentos (paneles y filtro de area de "Governance Documents")
+const docAreas = data['document-areas'];
+const idsDocAreas = {};
+if(!Array.isArray(docAreas)){
+    errores.push('Falta la seccion "document-areas" (lista de areas de los documentos: [ { "id", "name", "color" } ]).');
+} else {
+    docAreas.forEach((area, i) => {
+        const donde = `Area #${i + 1} de "document-areas"${area && area.name ? ` (${area.name})` : ''}`;
+        if(!area || typeof area !== 'object'){
+            errores.push(`${donde}: no es un elemento valido { ... }.`);
+            return;
+        }
+        if(!esTexto(area.id)) errores.push(`${donde}: falta "id".`);
+        else idsDocAreas[area.id] = true;
+        if(!esTexto(area.name)) errores.push(`${donde}: falta "name".`);
+        if(area.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(area.color)){
+            errores.push(`${donde}: "color" debe ser un codigo como "#1da1ff".`);
+        }
+    });
+    revisarIdsRepetidos(docAreas, 'document-areas');
+}
+
+// 6. Documentos
 docs.forEach((doc, i) => {
     const donde = `Documento #${i + 1} de "governance-documents"${doc && doc.title ? ` (${doc.title})` : ''}`;
     if(!doc || typeof doc !== 'object'){
@@ -149,10 +171,21 @@ docs.forEach((doc, i) => {
     } else if(!icons[doc.icon]){
         errores.push(`${donde}: el icon "${doc.icon}" no existe (opciones: ${Object.keys(icons).join(', ')}).`);
     }
+    if(!esTexto(doc.area)){
+        errores.push(`${donde}: falta "area" (opciones: ${Object.keys(idsDocAreas).join(', ')}).`);
+    } else if(Array.isArray(docAreas) && !idsDocAreas[doc.area]){
+        errores.push(
+            `${donde}: "area" es "${doc.area}", pero no esta en "document-areas" ` +
+            `(opciones: ${Object.keys(idsDocAreas).join(', ')}). Ojo: mayusculas y minusculas cuentan.`
+        );
+    }
+    if(!/^\d{4}$/.test(String(doc.year === undefined ? '' : doc.year))){
+        errores.push(`${donde}: "year" debe ser un ano de 4 cifras, por ejemplo "2026".`);
+    }
 });
 revisarIdsRepetidos(docs, 'governance-documents');
 
-// 6. Power BIs
+// 7. Power BIs
 bis.forEach((bi, i) => {
     const donde = `BI #${i + 1} de "bis"${bi && bi.title ? ` (${bi.title})` : ''}`;
     if(!bi || typeof bi !== 'object'){
