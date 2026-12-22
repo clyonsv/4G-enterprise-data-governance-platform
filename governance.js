@@ -254,8 +254,14 @@
             return `<div class="gov-nota" id="gov-b-${i}">${rich(b.texto)}</div>`;
         }).join('');
 
+        // Abre un correo nuevo en Outlook (Microsoft 365, en el navegador) sin preguntar que aplicacion usar.
+        // El enlace pequeno es por si alguien prefiere su aplicacion de correo de escritorio.
+        const asunto = encodeURIComponent('Consulta: ' + p.titulo);
         const contacto = p.contacto
-            ? `<a class="gov-btn p" href="mailto:${esc(p.contacto)}?subject=${encodeURIComponent('Consulta: ' + p.titulo)}">&#9993; Consultar al equipo de datos</a>`
+            ? `<span class="gov-contacto">
+                <a class="gov-btn p" target="_blank" rel="noopener" href="https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(p.contacto)}&amp;subject=${asunto}">&#9993; Consultar al equipo de datos</a>
+                <a class="gov-mailto" href="mailto:${esc(p.contacto)}?subject=${asunto}">o con tu app de correo</a>
+              </span>`
             : '';
 
         abrirDrawer(`

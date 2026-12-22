@@ -824,6 +824,22 @@ body.gov-drawer-abierto{
     color:white;
 }
 
+.gov-contacto{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.gov-mailto{
+    font-size:12.5px;
+    color:rgba(255,255,255,0.55);
+}
+
+html[data-theme="light"] .gov-mailto{
+    color:#64748b;
+}
+
 /* Ficha de data product */
 
 .gov-itabs{
