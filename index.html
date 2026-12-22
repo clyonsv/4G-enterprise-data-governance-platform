@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="es-ES">
+<html lang="es-ES" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>4G Data Governance</title>
   <link rel="stylesheet" href="styles.css">
   <script>
-    // Aplica el modo guardado antes de pintar la pagina (evita un parpadeo del modo oscuro).
-    try { if (localStorage.getItem('dg-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    // La pagina abre en modo claro (data-theme="light" arriba).
+    // Si la persona eligio el modo oscuro con el boton, se aplica antes de pintar (sin parpadeo).
+    try { if (localStorage.getItem('dg-theme') === 'dark') document.documentElement.removeAttribute('data-theme'); } catch (e) {}
   </script>
 </head>
 <body>
