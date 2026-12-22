@@ -3357,8 +3357,19 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
 /* PAGINA MAS COMPACTA (ambos modos)         */
 /* ========================================= */
 
+/* Escritorio: el sidebar termina en 230px y .dg-page deja 240px.   */
+/* Con 46px a la izquierda y 56px a la derecha, el contenido queda  */
+/* a 56px del sidebar y a 56px del borde: centrado en el espacio.   */
 .section{
-    padding:56px 80px;
+    padding:56px 56px 56px 46px;
+}
+
+@media(min-width:1101px){
+
+    .hero{
+        padding-left:46px;
+        padding-right:56px;
+    }
 }
 
 .section-header{
@@ -3415,13 +3426,6 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
     align-items:flex-end;
     justify-content:space-between;
     gap:24px;
-}
-
-.section-header p.docs-subtitle{
-    color:rgba(255,255,255,0.6);
-    font-size:16px;
-    line-height:1.5;
-    margin-top:8px;
 }
 
 .docs-count{
@@ -3764,7 +3768,6 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
 /* DOCUMENT CENTER - MODO CLARO              */
 /* ========================================= */
 
-html[data-theme="light"] .section-header p.docs-subtitle,
 html[data-theme="light"] .docs-count,
 html[data-theme="light"] .docs-label{
     color:#64748b;
