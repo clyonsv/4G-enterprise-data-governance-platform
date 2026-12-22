@@ -1,4 +1,39 @@
 // =========================================
+// MODO CLARO / OSCURO
+// =========================================
+// El modo guardado se aplica en el <head> de index.html antes de pintar.
+// Aqui solo se cambia al presionar el boton y se recuerda la eleccion.
+
+function isLightTheme(){
+    return document.documentElement.getAttribute('data-theme') === 'light';
+}
+
+const themeToggle = document.getElementById('themeToggle');
+
+if(themeToggle){
+
+    themeToggle.addEventListener('click', () => {
+
+        const toLight = !isLightTheme();
+
+        if(toLight){
+            document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+
+        try{
+            localStorage.setItem('dg-theme', toLight ? 'light' : 'dark');
+        } catch(err){
+            // Navegador sin localStorage: el cambio aplica hasta recargar.
+        }
+
+    });
+
+}
+
+
+// =========================================
 // SCROLL ANIMATIONS
 // =========================================
 
@@ -63,6 +98,11 @@ cards.forEach(card => {
         const y = e.clientY - rect.top;
 
 
+        // En modo claro la tarjeta es blanca; en modo oscuro, vidrio translucido.
+        const base = isLightTheme()
+            ? 'rgba(255,255,255,0.96)'
+            : 'rgba(255,255,255,0.05)';
+
         card.style.background = `
 
             radial-gradient(
@@ -71,7 +111,7 @@ cards.forEach(card => {
 
                 rgba(29,161,255,0.18),
 
-                rgba(255,255,255,0.05)
+                ${base}
 
             )
 
@@ -82,7 +122,8 @@ cards.forEach(card => {
 
     card.addEventListener('mouseleave', () => {
 
-        card.style.background = 'rgba(255,255,255,0.05)';
+        // Vuelve al fondo definido en styles.css para el modo activo.
+        card.style.background = '';
 
     });
 
@@ -1005,7 +1046,34 @@ async function renderAreas(){
     }
 }
 
+// =========================================
+// OPEN PLATFORM -> abre la Fabric App en otra pestana
+// =========================================
+// La URL vive en data.json ("open-platform-url").
+
+if(primaryButton){
+
+    primaryButton.addEventListener('click', () => {
+
+        const abrir = (data) => {
+            const url = data && data['open-platform-url'];
+            if(url) window.open(url, '_blank', 'noopener');
+        };
+
+        // Si data.json ya esta cargado, se abre en el mismo clic
+        // (asi el navegador no lo bloquea como ventana emergente).
+        if(pageData){
+            abrir(pageData);
+        } else {
+            getPageData().then(abrir);
+        }
+
+    });
+
+}
+
 // Ejecutar (script se carga con defer)
+getPageData();
 renderDocuments();
 renderAreas();
 

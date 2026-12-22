@@ -103,6 +103,13 @@ function revisarUrl(valor, donde, campo){
     }
 }
 
+// Enlace del boton "Open Platform"
+if(data['open-platform-url'] === undefined){
+    avisos.push('No hay "open-platform-url": el boton "Open Platform" no hara nada.');
+} else {
+    revisarUrl(data['open-platform-url'], 'Boton "Open Platform"', 'open-platform-url');
+}
+
 // 3. Iconos: cada archivo debe existir en la carpeta icons/
 Object.keys(icons).forEach(clave => {
     const nombre = icons[clave];

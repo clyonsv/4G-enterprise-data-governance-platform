@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>4G Data Governance</title>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Aplica el modo guardado antes de pintar la pagina (evita un parpadeo del modo oscuro).
+    try { if (localStorage.getItem('dg-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+  </script>
 </head>
 <body>
+  <button id="themeToggle" class="theme-toggle" type="button" title="Cambiar entre modo claro y modo oscuro" aria-label="Cambiar entre modo claro y modo oscuro">
+    <span class="theme-label-dark"><span class="theme-toggle-icon">☀</span> Modo claro</span>
+    <span class="theme-label-light"><span class="theme-toggle-icon">☾</span> Modo oscuro</span>
+  </button>
   <div class="bg-gradient"></div>
   <div class="bg-grid"></div>
   <div class="dg-page">
