@@ -1,5 +1,5 @@
 // =========================================
-// CANDADO DE data.json
+// CANDADO DE data.json, policies.json y data-products.json
 // =========================================
 // Vercel corre este script antes de publicar (ver vercel.json).
 // Si data.json tiene un error, el script termina con error, Vercel
@@ -25,7 +25,7 @@ function terminar(){
 
     if(errores.length){
         console.error('\n==============================================');
-        console.error(' data.json TIENE ERRORES: NO SE PUBLICA');
+        console.error(' EL CONTENIDO TIENE ERRORES: NO SE PUBLICA');
         console.error(' La pagina sigue mostrando la version anterior.');
         console.error('==============================================\n');
         errores.forEach(e => console.error(`ERROR: ${e}`));
@@ -33,7 +33,7 @@ function terminar(){
         process.exit(1);
     }
 
-    console.log('data.json OK: se puede publicar.');
+    console.log('Contenido OK (data.json, policies.json y data-products.json): se puede publicar.');
 }
 
 // 1. Que el archivo exista y sea JSON valido
@@ -206,5 +206,113 @@ bis.forEach((bi, i) => {
     }
 });
 revisarIdsRepetidos(bis, 'bis');
+
+// 8. Politicas y data products (policies.json y data-products.json, si existen)
+function leerOpcional(nombre){
+    const ruta = path.join(raiz, nombre);
+    if(!fs.existsSync(ruta)) return null;
+    const txt = fs.readFileSync(ruta, 'utf8').replace(/^\ufeff/, '');
+    try{
+        return JSON.parse(txt);
+    } catch(err){
+        let detalle = err.message;
+        const pos = /position (\d+)/.exec(err.message);
+        if(pos && !/line \d+/.test(err.message)){
+            detalle += ` (cerca de la linea ${txt.slice(0, Number(pos[1])).split('\n').length})`;
+        }
+        errores.push(`${nombre} no tiene formato JSON valido: ${detalle}.`);
+        return null;
+    }
+}
+
+const dpData = leerOpcional('data-products.json');
+const idsDP = {};
+if(dpData){
+    const lista = dpData['data-products'];
+    if(!Array.isArray(lista)){
+        errores.push('data-products.json: falta la lista "data-products".');
+    } else {
+        const VEREDICTOS = ['solido', 'en riesgo', 'critico'];
+        const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        lista.forEach((dp, i) => {
+            const donde = `data-products.json, ficha #${i + 1}${dp && dp.nombre ? ` (${dp.nombre})` : ''}`;
+            if(!dp || typeof dp !== 'object'){ errores.push(`${donde}: no es un elemento valido.`); return; }
+            if(!esTexto(dp.id)) errores.push(`${donde}: falta "id".`);
+            else idsDP[dp.id] = true;
+            if(!esTexto(dp.nombre)) errores.push(`${donde}: falta "nombre".`);
+            if(dp.veredicto !== undefined && dp.veredicto !== null && !VEREDICTOS.includes(norm(dp.veredicto))){
+                avisos.push(`${donde}: el veredicto "${dp.veredicto}" no es Solido, En riesgo ni Critico.`);
+            }
+            const m = dp.metricas || {};
+            ['documentado', 'cumplimiento', 'confiabilidad'].forEach(k => {
+                if(m[k] !== undefined && m[k] !== null && !(typeof m[k] === 'number' && m[k] >= 0 && m[k] <= 1)){
+                    errores.push(`${donde}: la metrica "${k}" debe ser un numero entre 0 y 1.`);
+                }
+            });
+            ['fuentes', 'frecuencias', 'roles', 'politicas', 'historial'].forEach(k => {
+                if(dp[k] !== undefined && !Array.isArray(dp[k])) errores.push(`${donde}: "${k}" debe ser una lista [ ... ].`);
+            });
+        });
+        revisarIdsRepetidos(lista, 'data-products');
+    }
+}
+
+const polData = leerOpcional('policies.json');
+if(polData){
+    const temas = polData.temas || [];
+    const politicas = polData.politicas;
+    const idsTemas = {};
+    if(!Array.isArray(temas)) errores.push('policies.json: "temas" debe ser una lista [ ... ].');
+    else temas.forEach((t, i) => {
+        const donde = `policies.json, tema #${i + 1}`;
+        if(!t || !esTexto(t.id)) errores.push(`${donde}: falta "id".`);
+        else idsTemas[t.id] = true;
+        if(!t || !esTexto(t.name)) errores.push(`${donde}: falta "name".`);
+        if(t && t.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(t.color)) errores.push(`${donde}: "color" debe ser un codigo como "#0b5cad".`);
+    });
+
+    if(!Array.isArray(politicas)){
+        errores.push('policies.json: falta la lista "politicas".');
+    } else {
+        const TIPOS = ['regla', 'impacto', 'nota'];
+        politicas.forEach((p, i) => {
+            const donde = `policies.json, politica #${i + 1}${p && p.titulo ? ` (${p.titulo})` : ''}`;
+            if(!p || typeof p !== 'object'){ errores.push(`${donde}: no es un elemento valido.`); return; }
+            if(!esTexto(p.id)) errores.push(`${donde}: falta "id".`);
+            else if(!/^[a-z0-9-]+$/.test(p.id)) errores.push(`${donde}: el "id" solo puede tener minusculas, numeros y guiones (se usa en el enlace).`);
+            if(!esTexto(p.titulo)) errores.push(`${donde}: falta "titulo".`);
+            if(!esTexto(p.tema)) errores.push(`${donde}: falta "tema" (opciones: ${Object.keys(idsTemas).join(', ')}).`);
+            else if(!idsTemas[p.tema]) errores.push(`${donde}: el tema "${p.tema}" no esta en "temas" (opciones: ${Object.keys(idsTemas).join(', ')}).`);
+            if(p.estado !== undefined && !['vigente', 'borrador'].includes(p.estado)) errores.push(`${donde}: "estado" debe ser "vigente" o "borrador".`);
+            if(p.fecha !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(p.fecha)) errores.push(`${donde}: "fecha" debe tener el formato AAAA-MM-DD, por ejemplo "2027-01-15".`);
+            if(p.contacto !== undefined && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.contacto)) errores.push(`${donde}: "contacto" debe ser un correo.`);
+            (p['data-products'] || []).forEach(id => {
+                if(dpData && !idsDP[id]) errores.push(`${donde}: el data product "${id}" no existe en data-products.json (opciones: ${Object.keys(idsDP).join(', ')}).`);
+            });
+            if(!Array.isArray(p.bloques) || !p.bloques.length){
+                errores.push(`${donde}: "bloques" debe ser una lista con al menos un bloque.`);
+                return;
+            }
+            p.bloques.forEach((b, j) => {
+                const dondeB = `${donde}, bloque #${j + 1}`;
+                if(!b || !TIPOS.includes(b.tipo)){ errores.push(`${dondeB}: "tipo" debe ser ${TIPOS.join(', ')}.`); return; }
+                if(b.tipo === 'regla'){
+                    if(!esTexto(b.titulo)) errores.push(`${dondeB}: falta "titulo".`);
+                    if(!Array.isArray(b.puntos) || !b.puntos.length) errores.push(`${dondeB}: "puntos" debe ser una lista con al menos un texto.`);
+                    else b.puntos.forEach((pt, k) => {
+                        if(!esTexto(pt) && !(pt && esTexto(pt.texto))) errores.push(`${dondeB}, punto #${k + 1}: debe ser un texto o { "texto": ..., "subpuntos": [ ... ] }.`);
+                    });
+                }
+                if(b.tipo === 'impacto'){
+                    if(!esTexto(b.titulo)) errores.push(`${dondeB}: falta "titulo".`);
+                    if(!Array.isArray(b.filas) || !b.filas.length) errores.push(`${dondeB}: "filas" debe ser una lista.`);
+                    else b.filas.forEach((f, k) => { if(!f || !esTexto(f.concepto)) errores.push(`${dondeB}, fila #${k + 1}: falta "concepto".`); });
+                }
+                if(b.tipo === 'nota' && !esTexto(b.texto)) errores.push(`${dondeB}: falta "texto".`);
+            });
+        });
+        revisarIdsRepetidos(politicas, 'politicas');
+    }
+}
 
 terminar();
