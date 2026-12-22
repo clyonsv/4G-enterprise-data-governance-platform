@@ -3915,3 +3915,41 @@ html[data-theme="light"] .docs-item:hover .docs-open{
     border-color:#800000;
     color:white;
 }
+
+/* ========================================= */
+/* PORTADA EN TABLET Y CELULAR               */
+/* ========================================= */
+/* Las tarjetas flotantes y el panel de la derecha son adornos pensados   */
+/* para escritorio: en pantallas angostas quedaban encima del texto.      */
+
+@media(max-width:1100px){
+
+    .hero .metric-strip,
+    .hero .hero-right{
+        display:none;
+    }
+
+    .hero{
+        min-height:0;
+        padding:84px 24px 36px;
+        align-items:flex-start;
+        justify-content:flex-start;
+    }
+}
+
+@media(max-width:600px){
+
+    .theme-toggle{
+        top:14px;
+        right:14px;
+        padding:8px 12px;
+        font-size:13px;
+    }
+}
+
+@media(max-width:420px){
+
+    .hero h1{
+        font-size:50px;
+    }
+}

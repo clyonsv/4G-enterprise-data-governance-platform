@@ -1214,6 +1214,27 @@ html[data-theme="light"] .gov-desc-txt small{
     .gov-dr-head, .gov-dr-body, .gov-dr-foot{ padding-left:18px; padding-right:18px; }
 }
 
+@media(max-width:600px){
+
+    /* Pestanas en una sola linea en celular */
+    .gov-header .gov-tabs{
+        justify-self:stretch;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+    }
+
+    .gov-tab{
+        justify-content:center;
+        padding:10px 8px;
+        font-size:14px;
+        white-space:nowrap;
+    }
+
+    .gov-tab svg{
+        display:none;
+    }
+}
+
 /* ========================================= */
 /* GOVERNANCE - MODO CLARO                   */
 /* ========================================= */
