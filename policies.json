@@ -12,7 +12,6 @@
             "estado": "vigente",
             "version": "1",
             "fecha": "2026-12-15",
-            "aprueba": "Owner de negocio",
             "data-products": ["presupuesto-2027"],
             "contacto": "clyons@4garchitecture.com.co",
             "bloques": [
@@ -99,9 +98,17 @@
             "estado": "vigente",
             "version": "1",
             "fecha": "2026-09-30",
-            "aprueba": "COO",
             "data-products": ["punto-de-equilibrio", "capacidad-instalada", "personas-headcount"],
+            "contacto": "clyons@4garchitecture.com.co",
             "bloques": [
+                {
+                    "tipo": "descarga",
+                    "titulo": "Formato de solicitud de préstamo",
+                    "texto": "Este es el formato de préstamos que deben llenar para solicitar un préstamo de personal. Una vez diligenciado, envíenlo por correo al equipo de datos con el archivo adjunto.",
+                    "archivo": "descargas/PREST_202611_FORMATO.xlsx",
+                    "boton": "Descargar formato (.xlsx)",
+                    "asunto": "Solicitud de préstamo de personal"
+                },
                 {
                     "tipo": "impacto",
                     "titulo": "Consideraciones de la política de préstamos",

@@ -106,6 +106,7 @@
     function textoBloque(b){
         if(b.tipo === 'regla') return [b.titulo, ...(b.puntos || []).map(textoPunto)].join(' ');
         if(b.tipo === 'impacto') return [b.titulo, b.subtitulo, ...(b.filas || []).map(f => Object.values(f).join(' '))].join(' ');
+        if(b.tipo === 'descarga') return [b.titulo, b.texto].join(' ');
         return b.texto || '';
     }
 
@@ -184,6 +185,7 @@
                 <div class="gov-pmeta">
                     <span class="gov-tag ${p.estado === 'vigente' ? 'ok' : 'amber'}">${p.estado === 'vigente' ? 'Vigente' : 'Borrador'}</span>
                     ${conteoReglas(p) ? `<span class="gov-tag">${esc(conteoReglas(p))}</span>` : ''}
+                    ${(p.bloques || []).some(b => b.tipo === 'descarga') ? '<span class="gov-tag amber">&#8681; Formato descargable</span>' : ''}
                     ${tagsDP(p, false)}
                 </div>
                 <div class="gov-pfoot"><span>${p.fecha ? 'Actualizada: ' + esc(fecha(p.fecha)) : ''}</span><b>Ver pol\u00edtica &#8594;</b></div>
@@ -215,6 +217,11 @@
         return `<span class="gov-efecto ${e[0]}">${e[1]}</span>`;
     }
 
+    // Correo nuevo en Outlook (Microsoft 365, en el navegador): no pregunta que aplicacion usar.
+    function urlOutlook(para, asunto){
+        return `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(para)}&amp;subject=${encodeURIComponent(asunto)}`;
+    }
+
     function abrirPolitica(id){
         const p = GOV.politicas.find(x => x.id === id);
         if(!p) return;
@@ -223,7 +230,7 @@
         let nRegla = 0;
 
         const toc = bloques.map((b, i) => {
-            const titulo = b.tipo === 'regla' ? `${++nRegla}. ${b.titulo}` : (b.tipo === 'impacto' ? b.titulo : 'Nota');
+            const titulo = b.tipo === 'regla' ? `${++nRegla}. ${b.titulo}` : (b.tipo === 'nota' ? 'Nota' : b.titulo);
             return `<button type="button" class="gov-toc-item ${i === 0 ? 'on' : ''}" data-ir="gov-b-${i}">${esc(titulo)}</button>`;
         }).join('');
 
@@ -251,16 +258,33 @@
                     </table></div>
                 </div>`;
             }
+            if(b.tipo === 'descarga'){
+                const nombre = (b.archivo || '').split('/').pop();
+                const correo = p.contacto
+                    ? `<a class="gov-btn" target="_blank" rel="noopener" href="${urlOutlook(p.contacto, b.asunto || 'Consulta: ' + p.titulo)}">&#9993; Enviar por correo al equipo de datos</a>`
+                    : '';
+                return `<div class="gov-descarga" id="gov-b-${i}">
+                    <div class="gov-desc-ico">XLSX</div>
+                    <div class="gov-desc-txt">
+                        <h4>${esc(b.titulo)}</h4>
+                        <p>${rich(b.texto)}</p>
+                        <div class="gov-desc-acc">
+                            <a class="gov-btn p" href="${esc(b.archivo)}" download="${esc(nombre)}">&#8681; ${esc(b.boton || 'Descargar archivo')}</a>
+                            ${correo}
+                        </div>
+                        <small>${esc(nombre)}</small>
+                    </div>
+                </div>`;
+            }
             return `<div class="gov-nota" id="gov-b-${i}">${rich(b.texto)}</div>`;
         }).join('');
 
         // Abre un correo nuevo en Outlook (Microsoft 365, en el navegador) sin preguntar que aplicacion usar.
         // El enlace pequeno es por si alguien prefiere su aplicacion de correo de escritorio.
-        const asunto = encodeURIComponent('Consulta: ' + p.titulo);
         const contacto = p.contacto
             ? `<span class="gov-contacto">
-                <a class="gov-btn p" target="_blank" rel="noopener" href="https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(p.contacto)}&amp;subject=${asunto}">&#9993; Consultar al equipo de datos</a>
-                <a class="gov-mailto" href="mailto:${esc(p.contacto)}?subject=${asunto}">o con tu app de correo</a>
+                <a class="gov-btn p" target="_blank" rel="noopener" href="${urlOutlook(p.contacto, 'Consulta: ' + p.titulo)}">&#9993; Consultar al equipo de datos</a>
+                <a class="gov-mailto" href="mailto:${esc(p.contacto)}?subject=${encodeURIComponent('Consulta: ' + p.titulo)}">o con tu app de correo</a>
               </span>`
             : '';
 
@@ -271,7 +295,6 @@
                 <div class="gov-pmeta">
                     <span class="gov-tag ${p.estado === 'vigente' ? 'ok' : 'amber'}">${p.estado === 'vigente' ? 'Vigente' : 'Borrador'}</span>
                     ${p.version || p.fecha ? `<span class="gov-tag">${p.version ? 'Versi\u00f3n ' + esc(p.version) : ''}${p.version && p.fecha ? ' &middot; ' : ''}${esc(fecha(p.fecha))}</span>` : ''}
-                    ${p.aprueba ? `<span class="gov-tag">Aprueba: ${esc(p.aprueba)}</span>` : ''}
                     ${tagsDP(p, true)}
                 </div>
             </div>

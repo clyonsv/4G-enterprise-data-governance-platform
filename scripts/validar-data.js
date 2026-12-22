@@ -274,7 +274,7 @@ if(polData){
     if(!Array.isArray(politicas)){
         errores.push('policies.json: falta la lista "politicas".');
     } else {
-        const TIPOS = ['regla', 'impacto', 'nota'];
+        const TIPOS = ['regla', 'impacto', 'nota', 'descarga'];
         politicas.forEach((p, i) => {
             const donde = `policies.json, politica #${i + 1}${p && p.titulo ? ` (${p.titulo})` : ''}`;
             if(!p || typeof p !== 'object'){ errores.push(`${donde}: no es un elemento valido.`); return; }
@@ -309,6 +309,11 @@ if(polData){
                     else b.filas.forEach((f, k) => { if(!f || !esTexto(f.concepto)) errores.push(`${dondeB}, fila #${k + 1}: falta "concepto".`); });
                 }
                 if(b.tipo === 'nota' && !esTexto(b.texto)) errores.push(`${dondeB}: falta "texto".`);
+                if(b.tipo === 'descarga'){
+                    if(!esTexto(b.titulo)) errores.push(`${dondeB}: falta "titulo".`);
+                    if(!esTexto(b.archivo)) errores.push(`${dondeB}: falta "archivo" (por ejemplo "descargas/formato.xlsx").`);
+                    else if(!fs.existsSync(path.join(raiz, b.archivo))) errores.push(`${dondeB}: el archivo "${b.archivo}" no existe en el repositorio (mayusculas y minusculas cuentan).`);
+                }
             });
         });
         revisarIdsRepetidos(politicas, 'politicas');
