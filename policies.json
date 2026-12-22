@@ -1,0 +1,153 @@
+{
+    "temas": [
+        { "id": "presupuesto", "name": "Presupuesto", "color": "#0b5cad" },
+        { "id": "personas-costos", "name": "Personas y costos", "color": "#7c3aed" }
+    ],
+    "politicas": [
+        {
+            "id": "presupuesto-2027",
+            "titulo": "Políticas del Presupuesto 2027",
+            "tema": "presupuesto",
+            "resumen": "Archivo único, recast, hojas que cuentan, nombre del cliente, columnas con lista, montos y cambios de estructura.",
+            "estado": "vigente",
+            "version": "1",
+            "fecha": "2026-12-15",
+            "aprueba": "Owner de negocio",
+            "data-products": ["presupuesto-2027"],
+            "contacto": "clyons@4garchitecture.com.co",
+            "bloques": [
+                {
+                    "tipo": "regla",
+                    "titulo": "Archivo único",
+                    "puntos": [
+                        "El único archivo válido es **Presupuesto - 2027 1**. No existe ningún otro archivo de presupuesto 2027.",
+                        "Cualquier copia o versión con otro nombre (\"(1)\", \"(2)\", \"final\", \"v2\", descargas, adjuntos de correo, etc.) no es válida.",
+                        "La información que se visualizará en los dashboards de BI y archivos de seguimiento semanal, sale únicamente de este archivo."
+                    ]
+                },
+                {
+                    "tipo": "regla",
+                    "titulo": "Futuro recast (ajuste)",
+                    "puntos": [
+                        "Cuando se haga el recast del presupuesto 2027, el equipo de datos compartirá un archivo nuevo: **Presupuesto - 2027 2**.",
+                        "Hasta que ese archivo se comparta oficialmente, el único válido sigue siendo **Presupuesto - 2027 1**. El recast no se hace sobre este archivo."
+                    ]
+                },
+                {
+                    "tipo": "regla",
+                    "titulo": "Hojas que cuentan y dónde se llena el PPTO",
+                    "puntos": [
+                        "Solo cuentan las hojas principales de cada área, que tienen la pestaña color rojo: **ARCH, CLA, GLA, CMS, ENG, BOS y TECH**.",
+                        "Las demás hojas (ARCH (2), ARCH DANI, ENG (2), ENG DANI y cualquier otra sin pestaña roja) no se tienen en cuenta en ningún resumen. Lo que se escriba en hojas adicionales no es capturado oficialmente por el gobierno de datos."
+                    ]
+                },
+                {
+                    "tipo": "regla",
+                    "titulo": "Nombre del cliente",
+                    "puntos": [
+                        "En la columna CLIENTE solamente va el nombre del cliente, elegido de la lista desplegable. Nunca el nombre del BDEVELOPER: el BDEVELOPER tiene su propia columna.",
+                        "Si el cliente todavía no existe (cliente nuevo), se escribe NEW 1, NEW 2, NEW 3..., en las filas NEW en la parte inferior de la tabla."
+                    ]
+                },
+                {
+                    "tipo": "regla",
+                    "titulo": "Columnas con lista",
+                    "puntos": [
+                        "OM, BDEVELOPER y VECTOR se eligen de la lista desplegable, nunca a mano.",
+                        {
+                            "texto": "VECTOR solo puede ser:",
+                            "subpuntos": [
+                                "**BASE:** facturación recurrente del cliente growth.",
+                                "**LIFT:** crecimiento sobre esa base.",
+                                "**NBD:** cliente nuevo."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "tipo": "regla",
+                    "titulo": "Montos",
+                    "puntos": [
+                        "Usar números enteros, sin decimales, por ejemplo **2000000**.",
+                        "No se aceptan texto, símbolos, abreviaturas (\"2M\") ni negativos. Un mes sin presupuesto queda en 0."
+                    ]
+                },
+                {
+                    "tipo": "regla",
+                    "titulo": "Cambios de estructura",
+                    "puntos": [
+                        {
+                            "texto": "Todo cambio a nivel de estructura se comunica antes de hacerlo, por correo al equipo de datos (clyons@4garchitecture.com.co). Esto incluye:",
+                            "subpuntos": [
+                                "agregar, borrar, mover u ocultar columnas, filas de encabezado o tablas;",
+                                "crear o renombrar hojas;",
+                                "combinar celdas;",
+                                "cambiar fórmulas o listas;",
+                                "agregar nuevas tablas resumen."
+                            ]
+                        },
+                        "Agregar clientes insertando filas dentro de la tabla no es un cambio de estructura y no requiere aviso."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "prestamos-personal",
+            "titulo": "Préstamos de personal entre líneas",
+            "tema": "personas-costos",
+            "resumen": "Efecto de un préstamo operativo de personal entre líneas sobre venta, costo, número de personas, presupuesto y capacidad instalada.",
+            "estado": "vigente",
+            "version": "1",
+            "fecha": "2026-09-30",
+            "aprueba": "COO",
+            "data-products": ["punto-de-equilibrio", "capacidad-instalada", "personas-headcount"],
+            "bloques": [
+                {
+                    "tipo": "impacto",
+                    "titulo": "Consideraciones de la política de préstamos",
+                    "subtitulo": "Efecto de un préstamo operativo de personal entre líneas",
+                    "columnas": ["Concepto", "Línea que presta", "Línea que recibe", "Cálculo / Observación"],
+                    "filas": [
+                        {
+                            "concepto": "Venta facturada",
+                            "presta": "sin cambios",
+                            "recibe": "sin cambios",
+                            "observacion": "No se modifica; va tal cual a facturación."
+                        },
+                        {
+                            "concepto": "Costo",
+                            "presta": "disminuye",
+                            "recibe": "aumenta",
+                            "observacion": "En proporción al VPC; se refleja desde el punto de equilibrio.",
+                            "formula": "Préstamo = VPC línea que presta × (días prestados / días hábiles del mes)"
+                        },
+                        {
+                            "concepto": "Número de personas",
+                            "presta": "disminuye",
+                            "recibe": "aumenta",
+                            "observacion": "En proporción al tiempo prestado; las personas se mueven de línea en el bono, incluso cuando es a prorrata.",
+                            "formula": "Persona prestada = días prestados / días hábiles del mes"
+                        },
+                        {
+                            "concepto": "Presupuesto de venta",
+                            "presta": "sin cambios",
+                            "recibe": "sin cambios",
+                            "observacion": "Queda intacto."
+                        },
+                        {
+                            "concepto": "Capacidad instalada",
+                            "presta": "disminuye",
+                            "recibe": "aumenta",
+                            "observacion": "Por el equivalente al periodo prestado.",
+                            "pendiente": "Ver punto 1: quedamos atentos a su confirmación sobre la opción a implementar."
+                        }
+                    ]
+                },
+                {
+                    "tipo": "nota",
+                    "texto": "Todas las consideraciones se verán reflejadas en las tablas involucradas (**punto de equilibrio, capacidad instalada y personas**) y en sus respectivas visuales (**BI de rentabilidades y archivo de comité semanal**)."
+                }
+            ]
+        }
+    ]
+}

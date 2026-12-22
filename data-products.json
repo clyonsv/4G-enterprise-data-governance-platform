@@ -1,0 +1,3484 @@
+{
+  "generado": "2026-12-22",
+  "depurado": true,
+  "definicion_data_product": "Es el paquete completo detras de un dato de negocio: la tabla final, el proceso que la construye, la fuente de origen, quien responde por ella y el reporte donde se usa -no es solo una tabla suelta o un reporte.",
+  "data-products": [
+    {
+      "id": "personas-headcount",
+      "nombre": "Personas - Headcount",
+      "orden": 1,
+      "veredicto": "critico",
+      "metricas": {
+        "documentado": 0.1429,
+        "cumplimiento": 0.0,
+        "confiabilidad": 0.0
+      },
+      "titulo": "Personas / Headcount",
+      "tablas": "En desarrollo. No existe una unica fuente de la verdad confiable a dia de hoy.",
+      "preguntas": "Semana a semana, ¿cuantas personas hay en total en cada area (Architecture, Cladding, Glazing, CMS, Eng, BOS) hasta esa fecha de corte, y de esas cuantas son facturables y cuantas administrativas?",
+      "decision": "Permite hacer seguimiento de cuanta capacidad instalada se tiene, ademas de ser la base para el calculo de VPU",
+      "definicion": "Tabla que muestra, semana a semana, la cantidad total de personas por area (Architecture, Cladding, Glazing, CMS, Eng, BOS) hasta la fecha de corte de esa semana, diferenciando cuantas de esas personas son facturables y cuantas son administrativas.",
+      "formula": "No existe una formula de calculo construida ni documentada. Conceptualmente seria un conteo (COUNT) de personas activas por area y fecha de corte semanal, segmentado por tipo (facturable / administrativo), pero esta logica nunca se ha implementado en ninguna herramienta -hoy el numero se obtiene preguntando directamente a RRHH y al ingeniero de procesos de cada area.\n\nEs necesario definir tambien que se considera como \"facturable\"",
+      "donde_vive": "Este Data Product NO existe en Fabric hoy -no hay tabla, pipeline, ni conexion a la base de datos de RRHH, ni proceso automatizado construido (confirmado por el negocio). Cualquier tabla del lakehouse con nombre similar a \"Personas\" pertenece a otro proceso y no debe asumirse como fuente de este Data Product.\n\nHoy el numero se obtiene consultando manualmente, semana a semana, a Recursos Humanos y al ingeniero de procesos de cada area (ver Fuentes de datos de entrada).",
+      "consumidores": "No existe un dashboard o reporte oficial. El unico consumo identificado es la presentacion semanal en el Comite de los jueves, armada manualmente a partir de las cifras que se consiguen esa semana -no a partir de una tabla o reporte oficial.\n\nEntre otros, tambien esta el BI de rentabilidades.",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Consulta manual semanal (Recursos Humanos + Ingeniero de Procesos de cada area)",
+          "ubicacion": "No existe una fuente formal -no hay ubicacion, archivo ni sistema fijo. Consulta verbal/manual, semana a semana.",
+          "formato": "Manual (consulta directa, no automatizada, sin plantilla fija)",
+          "responsable": "Recursos Humanos, y adicionalmente el Ingeniero de Procesos de cada area (Architecture, Cladding, Glazing, CMS, Eng, BOS).",
+          "diligencia": "Se consulta cada semana tanto a RRHH como al ingeniero de procesos de cada area.",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "observaciones": "PROBLEMA CRONICO (reportado por el negocio): las cifras entregadas por RRHH y por los ingenieros de procesos de cada area frecuentemente no coinciden entre si y/o no estan actualizadas. Nunca se ha construido una tabla oficial de headcount a partir de esta consulta. No existe una fuente unica de verdad -RRHH deberia ser la fuente autoritativa (son quienes primero saben quien entra o sale), pero hoy no esta conectada de ninguna forma a este proceso."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la(s) fuente(s) de datos (ver seccion anterior)",
+          "frecuencia": "Deseado: semanal, antes del Comite de los jueves. Y mensual al momento de cerrar la data del BI de rentabilidades",
+          "mecanismo": "Manual",
+          "detalle": "Se intenta consultar cada semana antes del comite de los jueves, pero no hay una hora/dia limite formalmente establecido ni garantizado -depende de la disponibilidad de RRHH y de cada ingeniero de procesos.",
+          "responsable": "Hoy: se consulta a RRHH y al ingeniero de procesos de cada area (sin responsable formalmente asignado).",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "Hoy: se consulta a RRHH y al ingeniero de procesos de cada area (sin responsable formalmente asignado)."
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del pipeline / ETL",
+          "frecuencia": "N/A -no aplica, no existe pipeline ni ETL construido para este Data Product.",
+          "mecanismo": "Sin levantar",
+          "detalle": "Pendiente",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          }
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de scripts de calidad / monitoreo",
+          "frecuencia": "N/A -no existe ningun script de calidad/monitoreo para este Data Product.",
+          "mecanismo": "Sin levantar",
+          "detalle": "Pendiente",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "Recursos Humanos",
+          "notas": "Deberia responder por la exactitud del dato ante la empresa."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Process Engineer",
+          "notas": "Deberia confirmar el cumplimiento de la data"
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "Sostiene el pipeline y los scripts de monitoreo de calidad (ver registro de politicas)."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "Deberia existir una ingesta automatica desde la base de datos de RRHH hacia Fabric con el headcount semanal por area.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "El objetivo es que esta ingesta conecte directamente a la base de datos de RRHH, ya que RRHH es quien primero sabe quien entra o sale y deberia ser la fuente mas actualizada por encima de cualquier otra."
+        },
+        {
+          "num": "2",
+          "categoria": "Calculo / Formula",
+          "regla": "Debe existir una logica de conteo (definir que reglas se aplican para considerar \"facturable\" o \"no facturable\" a una persona)",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "No existe ninguna formula o logica de calculo construida ni documentada."
+        },
+        {
+          "num": "3",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "Deseado: actualizacion semanal, antes del Comite de los jueves (donde se presenta esta informacion).",
+          "rol": "Data Engineer / RRHH",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "La frecuencia deseada SI esta definida por el negocio (semanal, antes del comite de jueves), pero no existe ningun mecanismo -automatico ni manual formal- que la garantice hoy."
+        },
+        {
+          "num": "4",
+          "categoria": "Cierre / Congelamiento",
+          "regla": "Deberia existir un congelamiento del dato de cada semana (el headcount 'al corte' de esa semana no deberia cambiar retroactivamente).",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No existe tabla que congelar; no aplica hoy."
+        },
+        {
+          "num": "5",
+          "categoria": "Aprobacion de cambios",
+          "regla": "Deberia existir un proceso donde RRHH apruebe/confirme los cambios de headcount (entradas y salidas) antes de reflejarse en la tabla.",
+          "rol": "RRHH",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No existe este proceso; hoy los cambios se conocen por consulta manual, no por una aprobacion formal de RRHH."
+        },
+        {
+          "num": "8",
+          "categoria": "Calidad / Validacion",
+          "regla": "Los numeros de headcount por area deben coincidir entre las fuentes consultadas (RRHH e ingenieros de procesos) y estar actualizados a la fecha de corte.",
+          "rol": "RRHH / Ingeniero de Procesos",
+          "persona": "PENDIENTE",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "PROBLEMA CENTRAL reportado por el negocio: los numeros reportados por RRHH y por los ingenieros de procesos de cada area frecuentemente no coinciden entre si y/o no estan actualizados. No existe ningun mecanismo de validacion; esta es la razon principal por la que nunca se ha logrado construir una tabla oficial."
+        },
+        {
+          "num": "9",
+          "categoria": "Continuidad operativa",
+          "regla": "Deberia existir una persona especifica (idealmente en RRHH) responsable de mantener esta informacion actualizada, mas alla de la consulta semanal a los ingenieros de procesos.",
+          "rol": "RRHH",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "Hoy no hay ningun responsable formalmente asignado; el seguimiento depende de consultar cada semana, tanto a RRHH como al ingeniero de procesos de cada area -sin punto unico de responsabilidad."
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Calculo / Formula",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Cierre / Congelamiento",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Continuidad operativa",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "14% (1 de 7)",
+        "cumple": "0% (0 de 7)"
+      },
+      "historial": []
+    },
+    {
+      "id": "proyecciones",
+      "nombre": "Proyecciones",
+      "orden": 2,
+      "veredicto": "en riesgo",
+      "metricas": {
+        "documentado": 0.8,
+        "cumplimiento": 0.6,
+        "confiabilidad": 0.48
+      },
+      "titulo": "Proyecciones",
+      "tablas": "GOLD.gold_proyecciones (via SILVER.silver_proyecciones; existe tambien BRONZE.bronze_arch_proyeccion con un esquema mas angosto, no confirmado si es la misma cadena)",
+      "veredicto_ficha": "en riesgo",
+      "preguntas": "¿Cual es la proyeccion de facturacion esperada por cliente, proyecto y area (Arquitectura, Cladding, Glazing, ENG, CMS) para las proximas semanas del mes, y en que estado (aprobado, etc.) esta cada proyecto?",
+      "decision": null,
+      "definicion": "Proyeccion semanal de facturacion esperada por cliente/proyecto/area, construida a partir del pipeline comercial que cada Process Engineer/analista de cada area mantiene en su propio Excel de seguimiento.",
+      "formula": "Segun el Power Query embebido en 'Append_All_Projections (1).xlsx' (compartido por Camilo Lyons, 2026-09-16): no es una formula de calculo, es una CONSOLIDACION (append) de filas ya digitadas manualmente por cada analista en su propio archivo -Table.Combine de 11 tablas de analistas en una sola. La unica logica de transformacion real es una normalizacion de nombres de cliente (columna 'Cliente_Corregido'): una lista de ~16 variantes de nombre mapeadas a mano a un nombre canonico (ej. '82 contracting' -> '82 Contracting'), mas limpieza de tipos de columna.",
+      "donde_vive": "Segun el Power Query embebido en 'Append_All_Projections (1).xlsx' (compartido por Camilo Lyons, 2026-09-16), la cadena real es:\n\n1) Cada area mantiene su propio archivo Excel de proyeccion, con una tabla por analista dentro:\n- Cladding: 'CLA - Proyección.xlsx' (OneDrive de [correo interno]) -tablas AGARZON, DCABRERA, EVELEZ, MPADILLA, RPAEZ.\n- Glazing: 'GLA - Proyección 2026.xlsx' (mismo OneDrive de lsanchez) -tablas PIBARRA, EGONZALEZ, RPAEZ.\n- ENG: 'ENG Proyeccion - 2026.xlsx' (OneDrive de [correo interno]) -tabla AINSIGNARES.\n- Arquitectura: 'Seguimiento AR - S2 - 16102025 - V2.xlsx' (OneDrive de [correo interno]) -tabla TAB_PROYECCION2.\n- CMS: 'CMS Proyeccion - 2026.xlsx' -alojado en 4garchitecture1-my.sharepoint.com bajo la cuenta [correo interno] (dominio/tenant EXTERNO a 4garchitecture.com -ver Acceso/Seguridad).\n\n2) El archivo 'Append_All_Projections.xlsx' contiene un Power Query que LEE EN VIVO cada uno de esos archivos (Web.Contents por URL), combina las 11 tablas (Table.Combine) y aplica la normalizacion de cliente -produce la tabla 'Append_All_Projections' (~3600 filas).\n\n3) Fabric lee esa tabla y la carga hacia SILVER.silver_proyecciones -> GOLD.gold_proyecciones. PENDIENTE confirmar el mecanismo exacto de ingesta a Fabric (Dataflow Gen2 probablemente, sin verificar) y su frecuencia.\n\nHALLAZGO: existe tambien BRONZE.bronze_arch_proyeccion, con un esquema distinto y mas angosto (AREA, MES, LINEA_DE_NEGOCIO, VECTOR, AGREEMENT, CLIENTE, FACTURACION). No se confirmo si es parte de esta misma cadena (solo para Arquitectura) o un proceso paralelo distinto.",
+      "consumidores": "PENDIENTE DE CONFIRMAR. No se encontro ningun dashboard o reporte registrado en OpenMetadata que consuma GOLD.gold_proyecciones.",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Archivos Excel de proyeccion por area (uno por area, con una tabla por analista dentro)",
+          "ubicacion": "- CLA: 'CLA - Proyección.xlsx' (OneDrive [correo interno])\n- GLA: 'GLA - Proyección 2026.xlsx' (mismo OneDrive)\n- ENG: 'ENG Proyeccion - 2026.xlsx' (OneDrive [correo interno])\n- ARQ: 'Seguimiento AR - S2 - 16102025 - V2.xlsx' (OneDrive [correo interno])\n- CMS: 'CMS Proyeccion - 2026.xlsx' (SharePoint EXTERNO: 4garchitecture1-my.sharepoint.com, cuenta [correo interno])",
+          "formato": "Excel (.xlsx), cada uno con una tabla nombrada por analista",
+          "responsable": "Cada analista/Process Engineer es responsable de su propia tabla dentro del archivo de su area.",
+          "diligencia": "Cada analista diligencia directamente su tabla.",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "Fuente: Power Query embebido en 'Append_All_Projections (1).xlsx' (compartido por Camilo Lyons, 2026-09-16). HALLAZGO: la fuente de CMS vive en un tenant de SharePoint externo (4gestimators.com), fuera del dominio 4garchitecture.com -ver Acceso/Seguridad."
+        },
+        {
+          "nombre": "Excel 'Append_All_Projections.xlsx' (Power Query que combina las 11 tablas anteriores)",
+          "ubicacion": "PENDIENTE confirmar ruta/ubicacion oficial en SharePoint -se recibio una copia descargada para esta auditoria (2026-09-16).",
+          "formato": "Excel (.xlsx) con Power Query (M)",
+          "responsable": "PENDIENTE confirmar responsable/owner de este archivo consolidador.",
+          "diligencia": "Automatico al refrescar el Power Query (en Excel o en la ingesta de Fabric).",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "Fuente: Power Query embebido en 'Append_All_Projections (1).xlsx' (compartido por Camilo Lyons, 2026-09-16). Contiene la consulta 'Append_All_Projections' (Table.Combine de 11 tablas de analistas) y la normalizacion 'Cliente_Corregido'."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la(s) fuente(s) de datos (ver seccion anterior)",
+          "frecuencia": "PENDIENTE DE LEVANTAR. Pregunta guia: ¿cada cuanto se llenan las fuentes?",
+          "mecanismo": "Sin levantar",
+          "detalle": "PENDIENTE DE LEVANTAR. Pregunta guia: si es automatico, ¿en que horas/fechas exactas corre? Si es manual, ¿en que casos o bajo que disparador se hace?",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del pipeline / ETL",
+          "frecuencia": "PENDIENTE DE LEVANTAR. Pregunta guia: ¿cada cuanto corre el pipeline?",
+          "mecanismo": "Sin levantar",
+          "detalle": "PENDIENTE DE LEVANTAR. Pregunta guia: si es automatico, ¿en que horas/fechas exactas corre? Si es manual, ¿en que casos o bajo que disparador se hace?",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          }
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de scripts de calidad / monitoreo",
+          "frecuencia": "PENDIENTE DE LEVANTAR. Pregunta guia: ¿cada cuanto corren los scripts de calidad?",
+          "mecanismo": "Sin levantar",
+          "detalle": "PENDIENTE DE LEVANTAR. Pregunta guia: si es automatico, ¿en que horas/fechas exactas corre? Si es manual, ¿en que casos o bajo que disparador se hace?",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          }
+        },
+        {
+          "num": "4",
+          "elemento": "Actualizacion / refresh del dashboard o reporte BI",
+          "frecuencia": "PENDIENTE DE LEVANTAR. Pregunta guia: ¿cada cuanto se refresca el BI?",
+          "mecanismo": "Sin levantar",
+          "detalle": "PENDIENTE DE LEVANTAR. Pregunta guia: si es automatico, ¿en que horas/fechas exactas refresca? Si es manual, ¿en que casos o bajo que disparador se hace?",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          }
+        },
+        {
+          "num": "5",
+          "elemento": "Cierre / congelamiento del periodo",
+          "frecuencia": "PENDIENTE DE LEVANTAR. Pregunta guia: ¿cuando se congela el dato del periodo?",
+          "mecanismo": "Sin levantar",
+          "detalle": "PENDIENTE DE LEVANTAR. Pregunta guia: si es automatico, ¿en que horas/fechas exactas corre? Si es manual, ¿en que casos o bajo que disparador se hace?",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "PENDIENTE",
+          "notas": "PENDIENTE DE DEFINIR"
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Cada analista/Process Engineer de su area (ver Fuentes de datos de entrada)",
+          "notas": "Fuente: Power Query embebido en 'Append_All_Projections (1).xlsx' (compartido por Camilo Lyons, 2026-09-16)."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "PENDIENTE confirmar el mecanismo exacto de ingesta a Fabric (Dataflow/notebook) y quien lo sostiene."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "La tabla de proyecciones global debe poder leer las tablas oficiales individuales de cada area, en sus 5 archivos fuente, sin fallos de conexion.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Si una persona renombra su tabla, mueve el archivo o modifica las columnas importantes, la ingesta se rompe silenciosamente. \n\nActualmente para conectarse a CMS existen otras credenciales de acceso.\n\nNo se verifico si hay alertas ante ese caso."
+        },
+        {
+          "num": "2",
+          "categoria": "Acceso / Seguridad",
+          "regla": "Las fuentes de datos de este Data Product deben vivir dentro del tenant/dominio de 4G Architecture (4garchitecture.com).",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "La tabla de CMS se lee desde '[enlace interno]' -un tenant y dominio de correo EXTERNOS a 4garchitecture.com. Esto depende de que una cuenta externa mantenga acceso y disponibilidad del archivo."
+        },
+        {
+          "num": "3",
+          "categoria": "Calidad / Validacion",
+          "regla": "Los nombres de cliente deben quedar estandarizados antes de llegar a Gold, para evitar que el mismo cliente aparezca con variantes distintas.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Existe una columna 'Cliente_Corregido' con ~16 variantes de nombre mapeadas manualmente (hardcoded) a un nombre canonico -es un control real, pero fragil: cualquier variante nueva que no este en esa lista pasa sin corregir."
+        },
+        {
+          "num": "4",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "Las 5 fuentes de datos (tablas de origen por area: CLA, GLA, ENG, ARQ, CMS) deben estar con sus valores actualizados ANTES de que finalice la jornada laboral del dia miercoles, ya que los Pareto resultantes de esta tabla se presentan en el Comite de los jueves.",
+          "rol": "Process Engineer / Analista de cada area",
+          "persona": "Ver Fuentes de datos de entrada (un analista por area)",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Problema conocido (reportado por el negocio): con frecuencia las fuentes no se actualizan a tiempo, o se actualizan despues de finalizada la jornada laboral del miercoles -afectando el Pareto que se presenta en el Comite de los jueves."
+        },
+        {
+          "num": "5",
+          "categoria": "Calidad / Validacion",
+          "regla": "Los campos VECTOR y AGREEMENT TYPE nunca deben quedar en blanco en las tablas de proyeccion de cada area.",
+          "rol": "Process Engineer / Analista de cada area",
+          "persona": "Ver Fuentes de datos de entrada (un analista por area)",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "No existe un script de validacion automatico que confirme que estos campos nunca esten en blanco; queda pendiente verificar el cumplimiento real."
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "100% (1 de 1)",
+          "cumple": "50% (0.5 de 1)"
+        },
+        {
+          "categoria": "Acceso / Seguridad",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "100% (2 de 2)",
+          "cumple": "100% (2 de 2)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "100% (1 de 1)",
+          "cumple": "50% (0.5 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "80% (4 de 5)",
+        "cumple": "60% (3 de 5)"
+      },
+      "historial": []
+    },
+    {
+      "id": "churn",
+      "nombre": "Churn",
+      "orden": 3,
+      "veredicto": "critico",
+      "metricas": {
+        "documentado": 0.1,
+        "cumplimiento": 0.05,
+        "confiabilidad": 0.005
+      },
+      "titulo": "Churn",
+      "tablas": "GOLD.Gold_CHURN",
+      "veredicto_ficha": "critico",
+      "preguntas": "¿Que clientes de que area llevan 3 o mas periodos (\"sorters\"/meses) sin facturar -es decir, en churn/inactivos-, y cuanto facturaban en promedio en sus ultimos meses activos?",
+      "decision": null,
+      "definicion": "Tabla que identifica, por area y cliente, cuales clientes llevan 3 o mas \"sorters\" (periodos mensuales) sin facturar -en riesgo de churn/inactivos-, junto con el promedio de facturacion de sus ultimos 3 meses con actividad.",
+      "formula": "Calculado sobre BRONZE.MTABS_DSET (la misma bronze que usa Facturacion), en el notebook \"ETL - CHURN\":\n\n1. Por (AREA, CLIENTE): ULTIMO_SORTER = el sorter (periodo) mas alto en que el cliente facturo.\n2. SORTER_ACTUAL = el sorter mas alto de TODO el dataset (el periodo mas reciente cargado).\n3. MESES_SIN_FACTURAR = SORTER_ACTUAL - ULTIMO_SORTER. Se considera churn/inactivo si >= 3.\n4. FACTURACION_PROMEDIO_3M = promedio de facturacion mensual de los ULTIMOS 3 sorters en que el cliente SI facturo (no necesariamente los ultimos 3 meses calendario si hubo huecos).",
+      "donde_vive": "En Fabric (workspace '4G Architecture'): notebook 'ETL - CHURN' (SynapseNotebook) lee directamente BRONZE.MTABS_DSET -la MISMA fuente/ingesta que Facturacion (ver esa ficha); este Data Product NO tiene ingesta propia, depende 100% de que Facturacion este actualizada- y escribe la tabla final GOLD.Gold_CHURN (CREATE OR REPLACE TABLE, sobreescritura completa en cada corrida, sin historico).\n\nHALLAZGO: existe tambien BRONZE.bronze_Lista_Churn (alimentada por el Dataflow Gen2 'Tablas BI Comercial', que lee la hoja 'Lista_Churn' del Excel 'Data BI Comercial.xlsx' en SharePoint de [correo interno]) -pero esta tabla NO es usada en ningun paso del notebook ETL-CHURN. Es una ingesta paralela, cargada pero desconectada del calculo real de churn.\n\nNo se encontro que pipeline o schedule ejecuta el notebook ETL-CHURN -no aparece como actividad en el pipeline 'Pipeline - BI Comercial' revisado, ni se encontro un trigger asociado. PENDIENTE confirmar si corre manual o programado.",
+      "consumidores": "No se encontro ningun dashboard o reporte registrado en OpenMetadata que consuma GOLD.Gold_CHURN. PENDIENTE DE CONFIRMAR con el negocio donde o como se usa hoy este resultado.",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "BRONZE.MTABS_DSET (misma fuente que el Data Product de Facturacion)",
+          "ubicacion": "Tabla Delta en el Lakehouse Fabric (workspace 4G Architecture, DL_4G_ARCHITECTURE.BRONZE.MTABS_DSET). Ver ficha de Facturacion para el detalle completo de su ingesta (Excel 'MERGED TABS' -> Dataflow Gen2 'Flow Merged Tabs').",
+          "formato": "Tabla Delta en Lakehouse (Bronze)",
+          "responsable": "Ver ficha de Facturacion -los Process Engineer de cada area digitan el Excel MERGED TABS que alimenta esta bronze.",
+          "diligencia": "N/A -este Data Product no ingesta nada directamente; consume la bronze ya cargada por el proceso de Facturacion.",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Este Data Product depende 100% de que BRONZE.MTABS_DSET (Facturacion) este actualizado -no tiene fuente ni ingesta propia. Ver tambien el hallazgo de BRONZE.bronze_Lista_Churn no utilizada, documentado en 'Donde vive tecnicamente'."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la(s) fuente(s) de datos (ver seccion anterior)",
+          "frecuencia": "N/A directamente -depende del diligenciamiento del Excel MERGED TABS (ver ficha Facturacion); este Data Product no tiene fuente propia que diligenciar.",
+          "mecanismo": "Sin levantar",
+          "detalle": "N/A",
+          "responsable": "N/A",
+          "estado": {
+            "codigo": "na",
+            "texto": "N/A"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del pipeline / ETL",
+          "frecuencia": "No confirmado. El notebook 'ETL - CHURN' existe en Fabric pero no se encontro un pipeline o trigger que lo ejecute en las definiciones revisadas.",
+          "mecanismo": "Sin levantar",
+          "detalle": "PENDIENTE DE CONFIRMAR con el Data Engineer si corre manual o programado, y con que frecuencia.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          }
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de scripts de calidad / monitoreo",
+          "frecuencia": "No existe ningun script de calidad o monitoreo identificado para este Data Product.",
+          "mecanismo": "Sin levantar",
+          "detalle": "N/A",
+          "responsable": "N/A",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          }
+        },
+        {
+          "num": "4",
+          "elemento": "Actualizacion / refresh del dashboard o reporte BI",
+          "frecuencia": "N/A -no se identifico un dashboard o reporte que consuma esta tabla.",
+          "mecanismo": "Sin levantar",
+          "detalle": "N/A",
+          "responsable": "N/A",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          }
+        },
+        {
+          "num": "5",
+          "elemento": "Cierre / congelamiento del periodo",
+          "frecuencia": "No existe congelamiento -GOLD.Gold_CHURN se sobreescribe completa (CREATE OR REPLACE TABLE) en cada corrida; no hay historico de que clientes entraban en churn en periodos anteriores.",
+          "mecanismo": "Sin levantar",
+          "detalle": "Cada corrida sobreescribe toda la tabla (CREATE OR REPLACE TABLE ... AS SELECT * FROM Facturacion_Tmp3).",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "No definido",
+          "notas": "PENDIENTE DE DEFINIR"
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "No definido",
+          "notas": "PENDIENTE DE DEFINIR"
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "Sostiene el notebook ETL - CHURN (sin pipeline/trigger confirmado, ver Frecuencias)."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "La ingesta de este Data Product depende exclusivamente de BRONZE.MTABS_DSET (misma fuente que Facturacion); no deberia existir una fuente de ingesta propia sin usar.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "HALLAZGO: existe BRONZE.bronze_Lista_Churn (alimentada por el Dataflow 'Tablas BI Comercial' desde el Excel 'Data BI Comercial.xlsx', hoja 'Lista_Churn') que NO es utilizada en ningun paso del notebook ETL-CHURN -es una ingesta paralela y desconectada del calculo real de churn."
+        },
+        {
+          "num": "2",
+          "categoria": "Calculo / Formula",
+          "regla": "Un cliente se considera en churn/inactivo cuando MESES_SIN_FACTURAR (SORTER_ACTUAL - ULTIMO_SORTER) >= 3, y se excluye si ese mismo CLIENTE aparece activo (MESES_SIN_FACTURAR < 3) en cualquier area.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "La exclusion final de clientes activos (ultimo JOIN del notebook) se hace SOLO por CLIENTE, no por CLIENTE+AREA -a diferencia del resto de la logica que si segmenta por area. Esto puede ocultar churn real: si un cliente esta activo en el area X, se excluye de la lista de churn aunque este inactivo en el area Y."
+        },
+        {
+          "num": "3",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "El notebook ETL-CHURN deberia ejecutarse con una frecuencia definida (idealmente alineada al cierre mensual de Facturacion).",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No se encontro un pipeline, trigger o schedule que ejecute este notebook en las definiciones de Fabric revisadas. PENDIENTE confirmar si se corre manualmente y con que frecuencia."
+        },
+        {
+          "num": "4",
+          "categoria": "Cierre / Congelamiento",
+          "regla": "Cada corrida deberia versionar o conservar el historico de que clientes entraron/salieron de churn en cada periodo.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "La tabla se sobreescribe completa en cada corrida (CREATE OR REPLACE TABLE); no existe ningun mecanismo de congelamiento ni historico por periodo."
+        },
+        {
+          "num": "5",
+          "categoria": "Aprobacion de cambios",
+          "regla": "Cambios a la logica de churn (ej. el umbral de 3 periodos, o la regla de exclusion por cliente activo) deberian requerir aprobacion del owner de negocio.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No existe un owner de negocio definido (ver Roles de Gobierno) que pueda aprobar cambios a esta logica."
+        },
+        {
+          "num": "6",
+          "categoria": "Comunicacion",
+          "regla": "El resultado deberia comunicarse a las areas comerciales/de proceso para tomar accion sobre clientes en riesgo de churn.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No se identifico ningun canal de comunicacion formal de este resultado -no hay dashboard ni reporte conocido que lo distribuya (ver Dashboards / consumidores)."
+        },
+        {
+          "num": "7",
+          "categoria": "Acceso / Seguridad",
+          "regla": "PENDIENTE: no se evaluaron permisos/accesos sobre GOLD.Gold_CHURN.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          }
+        },
+        {
+          "num": "8",
+          "categoria": "Calidad / Validacion",
+          "regla": "El calculo deberia excluir correctamente a los clientes activos por area (no solo por cliente), y no dejar el promedio de facturacion en blanco sin control cuando no hay match.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "No existe ningun script de calidad para este Data Product. Se identificaron 2 hallazgos revisando el notebook: (1) la exclusion de clientes activos se hace por CLIENTE sin considerar AREA (ver Calculo/Formula); (2) el LEFT JOIN contra Facturacion_Tmp2 puede dejar FACTURACION_PROMEDIO_3M en blanco para clientes inactivos que no aparecen en esa vista, sin que se valide o reporte ese caso."
+        },
+        {
+          "num": "9",
+          "categoria": "Continuidad operativa",
+          "regla": "Deberia existir un responsable claro de sostener el notebook ETL-CHURN y garantizar su ejecucion periodica.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "El Data Engineer (Camilo Lyons) es quien mantiene el notebook, pero no hay un mecanismo de ejecucion recurrente confirmado (ver Actualizacion/Frecuencia) -la continuidad depende de que alguien lo corra manualmente."
+        },
+        {
+          "num": "10",
+          "categoria": "Consumo (dashboards-reportes)",
+          "regla": "El resultado deberia estar disponible en un dashboard o reporte para que el negocio actue sobre los clientes en churn.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No se encontro ningun dashboard o reporte (en OpenMetadata ni en las definiciones revisadas) que consuma GOLD.Gold_CHURN."
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Calculo / Formula",
+          "definida": "100% (1 de 1)",
+          "cumple": "50% (0.5 de 1)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Cierre / Congelamiento",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Comunicacion",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Acceso / Seguridad",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Continuidad operativa",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Consumo (dashboards-reportes)",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "10% (1 de 10)",
+        "cumple": "5% (0.5 de 10)"
+      },
+      "historial": []
+    },
+    {
+      "id": "presupuesto-inicial-y-recast",
+      "nombre": "Presupuesto inicial y recast",
+      "orden": 4,
+      "veredicto": "critico",
+      "metricas": {
+        "documentado": 0.4286,
+        "cumplimiento": 0.25,
+        "confiabilidad": 0.1071
+      },
+      "titulo": "Presupuesto Comercial Inicial y Recast - 2026",
+      "tablas": "gold_presupuesto_comercial_2026, gold_recast_2026",
+      "veredicto_ficha": "critico",
+      "preguntas": "¿Cual es el presupuesto comercial planteado para el año, y como cambio tras la revision (recast) frente al plan inicial?",
+      "decision": "Permite comparar el presupuesto comercial contra lo realmente facturado, para evaluar el desempeño comercial y ajustar la estrategia o las metas del resto del año.",
+      "definicion": "Presupuesto Comercial 2026 es el valor mensual que el area comercial presupuesta por cliente, area de negocio (Architecture, Cladding, Glazing, Eng, CMS, BOS) y por vector (Base, Lift, New Business), para el año 2026. Es un REGISTRO DIRECTO de cifras -no un indicador calculado- y existe en dos versiones que conviven en el mismo Data Product:\n\n- Presupuesto inicial (GOLD.gold_presupuesto_comercial_2026): el presupuesto original planteado inicialmente para todo 2026.\n\n- Recast / nuevo presupuesto (GOLD.gold_recast_2026): una revision del presupuesto que surgio en mayo de 2026. De mayo a diciembre contiene los valores NUEVOS revisados; de enero a abril, en teoria, deberia conservar los mismos valores del presupuesto inicial -pero existe un error reportado de que quien armo el recast movio por equivocacion valores del archivo nuevo hacia esos meses, dejandolos potencialmente incorrectos (ver Registro de Politicas).\n\nEsta tabla, en su version Recast, tiene reconocidos varios frentes de calidad de datos (ver Registro de Politicas): no se considera hoy una tabla 100% confiable.",
+      "formula": "N/A -no aplica una formula de calculo de negocio-. Presupuesto Comercial 2026 y Recast son un REGISTRO DIRECTO de las cifras que el area comercial presupuesta por cliente/area/mes/vector -no un indicador derivado de otras variables.\n\nEXTRAIDO DEL CODIGO (notebook 'ETL - All Silver to Gold', seccion 'Campos standard - Presupuesto 2026'): la unica transformacion real que sufre el dato es de ESTANDARIZACION, no de calculo de negocio:\n- AREA se normaliza a mayusculas y a un catalogo fijo (ARCHITECTURE, CLADDING, GLAZING, ENG, CMS, BOS) -> columna std_area.\n- Mes se traduce a un codigo corto (ENE, FEB, ...) -> columna std_mes, y se combina con el año -> std_mes_year (ej. 'ENE-26').\n- std_year queda fijo en '2026'.\nEstos campos estandar existen deliberadamente para poder relacionar esta tabla con otras tablas Gold que comparten el mismo esquema de estandarizacion -no para calcular el valor de Presupuesto en si, que se mantiene tal cual viene digitado.\n\nAdicionalmente, el notebook 'ETL - Presupuesto 2026' normaliza (antes de Silver) los valores de Mes (Jan->Enero, etc.), VECTOR (BASE/GWP/NBD -> Base/Lift/New Business) y reemplaza Presupuesto nulo por 0.",
+      "donde_vive": "En Fabric (workspace '4G Architecture')",
+      "consumidores": "Se visualiza en 'BI Comercial' (Power BI, workspace '4G Architecture').",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Archivo/proceso que carga BRONZE.bronze_presupuesto_comercial_2026 (presupuesto inicial 2026)",
+          "ubicacion": "Creado inicialmente a partir de un excel subido a FILES del workspace de Fabric. \n\nEl excel no esta ubicado en ningun sitio en especifico",
+          "formato": "xlsx / delta",
+          "responsable": "Data Engineer",
+          "diligencia": "Equipo comercial",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "2",
+          "nombre": "Archivo/proceso que carga GOLD.gold_recast_2026 (recast, nuevo presupuesto 2026, desde mayo 2026)",
+          "ubicacion": "Creado inicialmente a partir de un excel subido a FILES del workspace de Fabric. \n\nEl excel no esta ubicado en ningun sitio en especifico",
+          "formato": "xlsx / delta",
+          "responsable": "Data Engineer",
+          "diligencia": "Equipo comercial",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "El recast surgio en mayo 2026. Tiene el mismo esquema de columnas que el presupuesto inicial."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la(s) fuente(s) de datos (ver seccion anterior)",
+          "frecuencia": "No requiere actualizacion frecuente. Son datos quemados",
+          "mecanismo": "Manual",
+          "detalle": "No requiere actualizacion frecuente. Son datos quemados",
+          "responsable": "N/A",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del pipeline / ETL (bronze -> silver -> gold, presupuesto inicial; carga directa, recast)",
+          "frecuencia": "No requiere actualizacion frecuente. Son datos quemados",
+          "mecanismo": "Manual",
+          "detalle": "No requiere actualizacion frecuente. Son datos quemados",
+          "responsable": "N/A",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de scripts de calidad / monitoreo",
+          "frecuencia": "No requiere actualizacion frecuente. Son datos quemados",
+          "mecanismo": "Manual",
+          "detalle": "'ETL - Presupuesto 2026' contiene varias celdas SQL de validacion que solo imprimen resultados en pantalla cuando alguien corre el notebook manualmente. No generan alertas ni bloquean el pipeline.",
+          "responsable": "N/A",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "'ETL - Presupuesto 2026' contiene varias celdas SQL de validacion que solo imprimen resultados en pantalla cuando alguien corre el notebook manualmente. No generan alertas ni bloquean el pipeline."
+        },
+        {
+          "num": "4",
+          "elemento": "Actualizacion / refresh del dashboard o reporte BI",
+          "frecuencia": "PENDIENTE DE LEVANTAR.",
+          "mecanismo": "Sin levantar",
+          "detalle": "PENDIENTE DE LEVANTAR.",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "Daniela Ibarra - CEO",
+          "notas": "Deberia aprobar el presupuesto inicial y cada recast antes de su publicacion."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Laura Gutierrez / Equipo comercial",
+          "notas": "Deberia velar por el cumplimiento de la información"
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Camilo Lyons - Data Engineer",
+          "notas": "Sostiene los scripts de monitoreo de calidad (ver registro de politicas)."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "Los campos (Client_code, Client_Name_check) nunca deben quedar vacios, en ninguna de las dos tablas -son la base para relacionar presupuesto y recast con otras tablas estandar.",
+          "rol": "Data Engineer / BDEVELOPERS",
+          "persona": "Data Engineer / BDEVELOPERS",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          }
+        },
+        {
+          "num": "2",
+          "categoria": "Calculo / Formula",
+          "regla": "Los campos estandar (std_area, std_mes, std_mes_year, std_year) deben generarse de forma consistente para ambas tablas via el notebook 'ETL - All Silver to Gold'.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Automatico",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "3",
+          "categoria": "Calidad / Validacion",
+          "regla": "Los valores de Enero-Abril del recast deben ser los valores de presupuesto inicial, lo ejecutado u otro valor distinto?",
+          "rol": "Pendiente",
+          "persona": "Pendiente",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Pendiente levantamiento con Owner de negocio"
+        },
+        {
+          "num": "4",
+          "categoria": "Calidad / Validacion",
+          "regla": "Los valores de recast deben coincidir con lo reportado/conciliado por cada una de las areas en conjunto con el equipo comercial. Aun asi, la fuente de la verdad se mantiene siendo la tabla GOLD_RECAST_2026",
+          "rol": "Pendiente",
+          "persona": "Pendiente",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Cladding y Glazing reportan valores distintos a los informados al momento de construir el recast"
+        },
+        {
+          "num": "5",
+          "categoria": "Aprobacion de cambios",
+          "regla": "FALTA: no existe un proceso formal documentado para aprobar/modificar un nuevo Recast antes de publicarlo.",
+          "rol": "FALTA",
+          "persona": "FALTA",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "Pendiente por elaborar."
+        },
+        {
+          "num": "6",
+          "categoria": "Comunicacion",
+          "regla": "FALTA: no existe un mecanismo documentado para avisar a los consumidores de BI Comercial cuando se publica un nuevo Recast y por qué cambio el numero.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Automatico",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "na",
+            "texto": "N/A"
+          },
+          "observaciones": "Pendiente por elaborar."
+        },
+        {
+          "num": "7",
+          "categoria": "Ingesta de datos",
+          "regla": "El presupuesto inicial y cada Recast deben ser diligenciados por el equipo comercial, conciliando entre los encargados de cada vector (New Business y GWP/Lift) antes de subir el archivo fuente.",
+          "rol": "Equipo Comercial (BDEVELOPERS)",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          }
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "0% (0 de 2)",
+          "cumple": "0% (0 de 2)"
+        },
+        {
+          "categoria": "Calculo / Formula",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "50% (1 de 2)",
+          "cumple": "25% (0.5 de 2)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Comunicacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "43% (3 de 7)",
+        "cumple": "25% (1.5 de 6)"
+      },
+      "historial": []
+    },
+    {
+      "id": "punto-de-equilibrio",
+      "nombre": "Punto de equilibrio",
+      "orden": 5,
+      "veredicto": "solido",
+      "metricas": {
+        "documentado": 1.0,
+        "cumplimiento": 1.0,
+        "confiabilidad": 1.0
+      },
+      "titulo": "Punto de Equilibrio",
+      "tablas": "GOLD.gold_p_equilibrio",
+      "veredicto_ficha": "solido",
+      "preguntas": "¿Cual es el punto de equilibrio (costos estipulados) de cada area, y como se mantiene actualizado semana a semana?  (Teoricos)",
+      "decision": "Permite conocer el nivel de costos de cada area para el mes, y usarlo como referencia para comparar que tan cerca o lejos estan otros indicadores del area -como la facturacion, el presupuesto o la capacidad instalada- frente a ese costo.",
+      "definicion": "El punto de equilibrio se refiere a los costos de cada area estipulados.",
+      "formula": "El Punto de Equilibrio (PE) se calcula como un PROMEDIO POR TRIMESTRE (Q) -no mensual puro-, buscando manejar la estacionalidad mes a mes pero cerrando cada Q bajo el cumplimiento del margen de utilidad pactado con los socios ('margen casado'). El PE se compone de:\n- Costos DIRECTOS (DD): atribuibles 100% a una linea (nomina directa, licencias asignadas, viaticos tecnicos, impuestos por facturacion).\n- Costos INDIRECTO/DIRECTO (ID): generados por un area transversal pero cargados de forma directa a la linea que los origina o beneficia (ej. Comercial, R&D cuando factura a una linea puntual).\n- Costos INDIRECTO/INDIRECTO (II): de un area transversal que no se puede atribuir a una sola linea, repartidos entre todas por Headcount -HC- (ej. Staff Messi, Staff 4G).",
+      "donde_vive": "En Lakehouse de Fabric. \n\n- GOLD.gold_p_equilibrio (tabla final)\n\nAdicionalmente, segun el MANUAL_DE_POLÍTICAS_Y_FUNCIONAMIENTO_v2.docx (compartido por el encargado del proceso Santiago Salah, 2026-09-16), el proceso de negocio real vive en un archivo Excel de 'Presupuesto movil' con multiples hojas: 'Res. Linea', 'PRESUPUESTO' (con clasificacion DD/ID/II por rubro), 'Ajustes Salariales', 'BITACORA' y 'REVISION' (trazabilidad de cambios).",
+      "consumidores": "Se presenta en el Comite de los jueves. Adicionalmente funciona de data input para el BI de rentabilidades",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Excel 'Presupuesto Movil' (hojas: Res. Linea, PRESUPUESTO, Ajustes Salariales, BITACORA, REVISION)",
+          "ubicacion": "Excel de presupuesto movil. Tienen acceso solo los encargados del proceso.",
+          "formato": "Excel (.xlsx)",
+          "responsable": "Finanzas, CEO, Gerentes de Linea, Santiago Salah",
+          "diligencia": "Santiago Salah",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la(s) fuente(s) de datos (ver seccion anterior)",
+          "frecuencia": "Cada que hay modificacion en los costos de algun area, se actualiza.",
+          "mecanismo": "Manual",
+          "detalle": "Cada que hay modificacion en los costos de algun area, se actualiza. No es automatico.",
+          "responsable": "Santiago Salah",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "Gerentes de Linea (cada uno responsable del margen/PE de su propia linea); Finanzas consolida y controla a nivel global.",
+          "notas": "No hay un unico owner de negocio global -la responsabilidad esta distribuida por linea."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Finanzas",
+          "notas": "Segun el manual, Finanzas realiza consolidacion, control, analisis y prorrateo de gastos mayores (seccion 8)."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Santiago Salah",
+          "notas": "Mantiene actualizada la informacion de la fuente principal"
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Calculo / Formula",
+          "regla": "Consideraciones politica de prestamos: \n- Cuando ocurre un préstamo operativo de personal entre líneas, la venta facturada de ambas áreas no se modifica (va tal cual a facturación). \n- El costo de la línea que presta disminuye en proporción al VPC, y ese mismo valor incrementa el costo de la línea que recibe. \n- El número de personas se ajusta igual: la línea que presta lo reduce en proporción al tiempo prestado, y la línea que recibe lo aumenta en esa misma proporción. \n- Los presupuestos de venta quedan intactos. \n- La capacidad instalada disminuye en la línea que presta y aumenta en la línea que recibe por el equivalente al periodo prestado.\n- El costo se refleja desde el punto de equilibrio, las personas se mueven de linea en el bono incluso cuando es a prorata.\"",
+          "rol": "Santiago Salah",
+          "persona": "Santiago Salah",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "2",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "Aunque el punto de equilibrio es de naturaleza mensual/trimestral, la tabla del Lakehouse debe mantenerse actualizado SEMANALMENTE (antes del Comite de los jueves), dado que sufre ajustes menores de forma constante.",
+          "rol": "Santiago Salah",
+          "persona": "Santiago Salah",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "3",
+          "categoria": "Aprobacion de cambios",
+          "regla": "Todo ajuste al presupuesto movil (incluyendo el PE) debe quedar registrado en las hojas 'BITACORA' y 'REVISION' del archivo, documentando fecha y motivo de cada modificacion. Adicionalmente, toda promocion o incremento salarial individual debe registrarse en el reporte 'Ajustes Salariales', indicando cedula, cargo anterior, cargo nuevo y fecha efectiva.",
+          "rol": "Finanzas",
+          "persona": "Finanzas",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "4",
+          "categoria": "Cierre / Congelamiento",
+          "regla": "Cada trimestre (Q) se cierra evaluando el cumplimiento del margen de utilidad pactado con los socios frente al PE promedio proyectado al inicio del Q.",
+          "rol": "Finanzas",
+          "persona": "Finanzas",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "5",
+          "categoria": "Comunicacion",
+          "regla": "Al inicio de cada trimestre (Q) se presenta el PE promedio a los socios; al cierre del Q se evalua el margen real frente al prometido.",
+          "rol": "Finanzas",
+          "persona": "Finanzas",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "6",
+          "categoria": "Calidad / Validacion",
+          "regla": "Proteccion del margen: si los costos de personal suben por encima de lo proyectado (incluye promociones o ajustes salariales individuales), se debe ajustar la proyeccion de venta o emitir un formato de requisicion.",
+          "rol": "Gerente de Linea",
+          "persona": "Gerente de Linea",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "7",
+          "categoria": "Continuidad operativa",
+          "regla": "Cada Gerente de Linea (Arquitectura, Cladding, Glazing, ENG, CMS y BOS) es responsable de forma continua de ingresos, costos y del cumplimiento del margen de utilidad/PE de su linea.",
+          "rol": "Gerente de Linea",
+          "persona": "Gerente de Linea",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Calculo / Formula",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Cierre / Congelamiento",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Comunicacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Continuidad operativa",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "100% (7 de 7)",
+        "cumple": "100% (7 de 7)"
+      },
+      "historial": [
+        {
+          "fecha": "2026-09-30",
+          "cambio": "Definición politica de prestamos con Eduardo Senior y Carolina Carmona",
+          "solicitado": "4G",
+          "aprobado": "COO"
+        }
+      ]
+    },
+    {
+      "id": "data-comercial",
+      "nombre": "Data Comercial",
+      "orden": 6,
+      "veredicto": "critico",
+      "metricas": {
+        "documentado": 0.2,
+        "cumplimiento": 0.2857,
+        "confiabilidad": 0.0571
+      },
+      "titulo": "Data Comercial",
+      "tablas": "ninguna tabla GOLD propia confirmada en Fabric hoy (BRONZE.MTABS_DSET, GOLD.gold_presupuesto_comercial_2026 y BRONZE.bronze_clients son solo LECTURA de otros Data Products; GOLD.gold_comercial_mtabs se escribio una sola vez el 2026-09-14, sin reconfirmar)",
+      "veredicto_ficha": "critico",
+      "preguntas": "¿Que clientes son New Business vs GWP (Going-Forward) y cuando transicionan? ¿Cuanto se factura vs lo presupuestado, separado en Base y Lift? ¿A que comercial (BDEV) y a que canal de apertura se le atribuye cada cliente?",
+      "decision": "Sirve para el seguimiento comercial: saber que tan cerca esta cada cliente/mes de su presupuesto (Delta Base, Delta Lift), separar cuanta facturacion viene de clientes nuevos (New Business) vs. ya establecidos (Base/Lift), y atribuir cada cliente a su comercial (BDEV) y canal de apertura para evaluar desempeño comercial.",
+      "definicion": "Data Comercial es el conjunto de tablas (dimension de cliente, facturacion limpia y el cruce Ejecucion vs Presupuesto con Base/Lift/New Business) que sostiene el seguimiento comercial del area. Reconcilia la identidad de cada cliente entre BRONZE.MTABS_DSET (facturacion) y GOLD.gold_presupuesto_comercial_2026 (presupuesto) contra el catalogo maestro BRONZE.bronze_clients, calcula cuando un cliente deja de ser New Business y pasa a ser GWP, y compara la facturacion real contra lo presupuestado, separando cuanto es 'Base' (recurrente) y cuanto es 'Lift' (crecimiento sobre esa base).",
+      "formula": "EXTRAIDO DEL CODIGO (03_Limpieza_Clientes.ipynb y 04_Logica_Comercial.ipynb):\n\nRECONCILIACION DE IDENTIDAD (03, Modulos 1-2): para cada cliente de MTABS/Presupuesto cuyo ID no existe en bronze_clients, se hace fuzzy match del nombre contra bronze_clients con rapidfuzz.token_set_ratio: score>80 -> match valido; 50-80 -> zona gris (requiere revision manual); <=50 -> sin confianza. Existen overrides manuales para casos ya revisados (falsos positivos corregidos a mano, confirmaciones de zona gris). El placeholder de ID CLIENTE='0' mezcla varios clientes reales (bug conocido de MTABS_DSET, no corregido en el source) y queda con Cliente_Revisado='Cliente Sin ID' en vez de heredar el nombre de cualquiera de esos clientes. Categorias de presupuesto sin cliente real ('NEW', 'NEW 1'..'NEW 12', 'TOTAL NEW') se agrupan bajo el placeholder 'NEWCLIENT'.\n\nTRANSICION NEW BUSINESS -> GWP (03, Modulo 3; regla de negocio acordada con el usuario): PRIMER_SORTER = MIN(SORTER) del cliente en MTABS (sin excepciones). SORTER_TRANSICION = PRIMER_SORTER + 12 (12 meses en New Business). BASE_REF = promedio de FACTURACION de los 3 sorters inmediatamente anteriores a la transicion si esta ocurre en 2026 (SORTER_TRANSICION>=25), o promedio de Oct-Nov-Dic 2025 (sorters 22-24) si transiciono antes. Por fila: si SORTER<SORTER_TRANSICION, toda la FACTURACION es NEW_BUSINESS; si no, BASE = MIN(FACTURACION, BASE_REF) y LIFT = MAX(0, FACTURACION-BASE_REF) -se verifica en el codigo que NEW_BUSINESS+BASE+LIFT siempre cuadra con FACTURACION (assert diferencia<0.01).\n\nSORTER_LIFETIME (04) = SORTER - PRIMER_SORTER + 1 (antiguedad propia del cliente, el mes de entrada cuenta como 1). PROCEDENCIA (04) = 'Comercial' si el TIPO CLIENTE de la fila del PRIMER_SORTER del cliente es 'New Business', si no 'Operativo' -atributo por cliente, propagado a todas sus filas. CICLO COMERCIAL (04) = True si el cliente tiene >=24 SORTER distintos con factura (nunique, no continuos). Los 3 anteriores quedan en blanco para los placeholders '0'/'NEWCLIENT' (mezclan varios clientes, calcularlos ahi seria enganoso).\n\nSORTER_PROPIO_BDEV (03, Modulo 4) = PRIMER_SORTER - SORTER_ENTRADA_BDEV + 1: antiguedad del BDEV (OPENED_BY) en su propia trayectoria cuando abrio ese cliente; SORTER_ENTRADA_BDEV sale de INPUT_BDEVS.xlsx (insumo manual, no se calcula).\n\nPERFIL (03): en el input llega True/False/blank -> se traduce a 'Ideal' (True) o 'No Ideal' (False o blank).",
+      "donde_vive": "SEGUN EL USUARIO (2026-09-24): no existe nada montado en Fabric para este Data Product a la fecha -toda la logica vive LOCAL, en 3 notebooks de Python dentro del repositorio 'ETL---Facturacion' (ruta: Data Pipelines/notebooks/4G/09_Data_Comercial/), sin pipeline ni schedule de Fabric:\n\n1) 03_Limpieza_Clientes.ipynb: reconciliacion de identidad de cliente (fuzzy match) + calculo de la transicion New Business -> GWP. Lee BRONZE.bronze_clients, BRONZE.MTABS_DSET, GOLD.gold_presupuesto_comercial_2026 y GOLD.gold_task_time_logs_view (solo para PRIMER_AÑO) directo de Fabric, mas input/iNPUT_Clientes.xlsx e input/INPUT_BDEVS.xlsx (excels manuales). Escribe Modelo Semantico/Clientes_Distinct.xlsx (version definitiva de la dimension de cliente) y cache/ID_Corrections.xlsx (contrato interno con 04, no repite el fuzzy match).\n2) 04_Logica_Comercial.ipynb: lee lo que dejo 03 (no repite el fuzzy match), calcula Base/Lift/New Business y arma el stack Ejecucion_vs_Presupuesto + el pivot deltas. Escribe Modelo Semantico/Ejecucion_vs_Presupuesto.xlsx (2 hojas) y Modelo Semantico/MTABS.xlsx (subconjunto de 30 columnas de BRONZE.MTABS_DSET, con ID CLIENTE corregido y SORTER_LIFETIME/Procedencia/Ciclo Comercial agregados).\n3) 05_Escritura_Lakehouse.ipynb (agregado 2026-09-14): solo escribe, no recalcula. Sube los xlsx de Modelo Semantico/ al Lakehouse (schema GOLD, prefijo gold_comercial_*, overwrite completo via write_dataframe). HOY SOLO TIENE LA SECCION DE MTABS.xlsx -> GOLD.gold_comercial_mtabs; las secciones de Clientes_Distinct.xlsx y Ejecucion_vs_Presupuesto.xlsx (2 tablas mas) quedan PENDIENTES de agregar con el mismo patron (confirmado en CLAUDE.md). La unica corrida contra Fabric que ha tenido (2026-09-14) tropezo con un bug de NVARCHAR no soportado en Fabric Warehouse (ya corregido en src/fabric.py) -PENDIENTE reconfirmar que la escritura completa corre limpia con el fix puesto.\n\nCarpetas de soporte (mismo repositorio): input/ (excels que el usuario/Mau llenan a mano: iNPUT_Clientes.xlsx, INPUT_BDEVS.xlsx), cache/ (contrato interno 03->04: ID_Corrections.xlsx), Modelo Semantico/ (version definitiva de cada tabla, la unica pensada para subir al Lakehouse), output/ (vacia hoy) y backups/ (xlsx sueltos sin conexion a ningun notebook activo).",
+      "consumidores": "Power BI 'Data Comercial' (mismo repositorio y carpeta: Data Comercial.pbip + Data Comercial.Report/ + Data Comercial.SemanticModel/), que lee DIRECTO los xlsx de Modelo Semantico/ (Clientes_Distinct.xlsx, Ejecucion_vs_Presupuesto.xlsx, MTABS.xlsx) -NO lee del Lakehouse de Fabric, ni siquiera de GOLD.gold_comercial_mtabs (la unica tabla que ya se llego a escribir alli). Esto significa que el BI puede quedar desincronizado del Lakehouse sin que nada lo detecte -ver Registro de politicas, categoria Consumo.",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "BRONZE.bronze_clients",
+          "ubicacion": "Lakehouse de Fabric (schema BRONZE) -catalogo maestro de clientes (id, name, country, city, state, businessOwnerName, businessSize).",
+          "formato": "Tabla Fabric (SQL)",
+          "responsable": "PENDIENTE",
+          "diligencia": "N/A (tabla de sistema, solo lectura)",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Fuente de verdad contra la que se hace el fuzzy match de MTABS y de Presupuesto. No hay Data Product propio en este inventario que documente su origen."
+        },
+        {
+          "num": "2",
+          "nombre": "BRONZE.MTABS_DSET",
+          "ubicacion": "Lakehouse de Fabric (schema BRONZE) -facturacion fila a fila.",
+          "formato": "Tabla Fabric (SQL)",
+          "responsable": "PENDIENTE",
+          "diligencia": "N/A -ver Data Product 'Tabla de Facturación'",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Mismo BRONZE.MTABS_DSET que alimenta el Data Product 'Tabla de Facturación' ya inventariado -un cambio de estructura ahi impacta ambos procesos."
+        },
+        {
+          "num": "3",
+          "nombre": "GOLD.gold_presupuesto_comercial_2026",
+          "ubicacion": "Lakehouse de Fabric (schema GOLD) -presupuesto por Client_code/AREA/VECTOR/Sorter.",
+          "formato": "Tabla Fabric (SQL)",
+          "responsable": "PENDIENTE",
+          "diligencia": "N/A -ver Data Product 'Presupuesto inicial y recast'",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Viene de otro Data Product ya inventariado; aqui solo se lee."
+        },
+        {
+          "num": "4",
+          "nombre": "GOLD.gold_task_time_logs_view",
+          "ubicacion": "Lakehouse de Fabric (schema GOLD) -solo se usa MIN(year) por clientCode, para el campo PRIMER_AÑO.",
+          "formato": "Tabla Fabric (SQL)",
+          "responsable": "PENDIENTE",
+          "diligencia": "N/A -ver Data Product 'Timesheet'",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Consulta liviana (GROUP BY clientCode), no se trae la tabla completa. Comparte el hallazgo de Sorter/year basura ya documentado en el Data Product 'Timesheet' -PENDIENTE confirmar si year tiene el mismo problema."
+        },
+        {
+          "num": "5",
+          "nombre": "input/iNPUT_Clientes.xlsx (hoja Clientes)",
+          "ubicacion": "Carpeta input/ del repositorio ETL---Facturacion, 09_Data_Comercial/input/.",
+          "formato": "Excel (.xlsx)",
+          "responsable": "Usuario (Camilo Lyons) / Mau",
+          "diligencia": "Usuario / Mau",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Reemplaza desde 2026-09-07 el viejo INPUT_OPENEDBY.xlsx y la hoja Clientes de Data Manual.xlsx. Columnas dinamicas: el notebook trae todas las columnas salvo ID CLIENTE/Cliente_Revisado, asi que agregar una columna nueva no requiere tocar codigo."
+        },
+        {
+          "num": "6",
+          "nombre": "input/INPUT_BDEVS.xlsx (hoja BDEVS)",
+          "ubicacion": "Carpeta input/ del repositorio ETL---Facturacion, 09_Data_Comercial/input/.",
+          "formato": "Excel (.xlsx)",
+          "responsable": "Usuario (Camilo Lyons)",
+          "diligencia": "Usuario",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "Faltan BDEVs por agregar (Hugo Fernandez, Luis Ovalle, Nico Rozo y '4G ARCHITECTURE' -este ultimo posiblemente no sea un BDEV real). Ademas 'NATALIA LONDOÑO' tiene la Ñ corrupta (preexistente en Data Manual.xlsx, no afecta el matching pero deberia corregirse a mano)."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de input/iNPUT_Clientes.xlsx",
+          "frecuencia": "Cada que se abre un cliente nuevo o cambia un atributo (TIPO APERTURA, OPENED_BY, Perfil, etc.).",
+          "mecanismo": "Manual",
+          "detalle": "Sin fecha fija -a criterio del usuario/Mau, no hay cadencia calendarizada.",
+          "responsable": "Usuario / Mau",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Diligenciamiento de input/INPUT_BDEVS.xlsx",
+          "frecuencia": "Cada que entra/sale un BDEV o cambia de grupo/cargo.",
+          "mecanismo": "Manual",
+          "detalle": "Sin fecha fija.",
+          "responsable": "Usuario",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "Ver hallazgo de BDEVs faltantes en Fuentes de datos de entrada."
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de 03_Limpieza_Clientes.ipynb",
+          "frecuencia": "Sin cadencia definida -se corre manualmente antes de 04.",
+          "mecanismo": "Manual",
+          "detalle": "El Data Engineer corre las celdas del notebook a mano, sin schedule de Fabric.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "observaciones": "No existe pipeline ni schedule en Fabric para esta cadena (confirmado por el usuario). La continuidad depende de que alguien recuerde correrlo."
+        },
+        {
+          "num": "4",
+          "elemento": "Ejecucion de 04_Logica_Comercial.ipynb",
+          "frecuencia": "Sin cadencia definida -se corre despues de 03.",
+          "mecanismo": "Manual",
+          "detalle": "El Data Engineer corre las celdas del notebook a mano, sin schedule de Fabric.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "observaciones": "Mismo hallazgo que 03_Limpieza_Clientes.ipynb."
+        },
+        {
+          "num": "5",
+          "elemento": "Ejecucion de 05_Escritura_Lakehouse.ipynb (solo MTABS.xlsx -> GOLD.gold_comercial_mtabs)",
+          "frecuencia": "Sin cadencia definida -solo una corrida de prueba confirmada (2026-09-14).",
+          "mecanismo": "Manual",
+          "detalle": "El Data Engineer corre las celdas del notebook a mano, sin schedule.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "observaciones": "Clientes_Distinct.xlsx y Ejecucion_vs_Presupuesto.xlsx (2 tablas mas) siguen sin escribirse a Fabric. PENDIENTE reconfirmar que la escritura de MTABS corre limpia tras el fix del bug de NVARCHAR."
+        },
+        {
+          "num": "6",
+          "elemento": "Actualizacion / refresh del Power BI 'Data Comercial'",
+          "frecuencia": "Sin cadencia definida.",
+          "mecanismo": "Manual",
+          "detalle": "Se abre Power BI Desktop y se refresca contra los xlsx locales de Modelo Semantico/ -no contra Fabric.",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          },
+          "observaciones": "Riesgo: si no se corre 03->04 antes de refrescar el BI, el reporte queda desactualizado sin que nada lo note (ver Registro de politicas, categoria Consumo)."
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "PENDIENTE",
+          "notas": "Deberia ser el area Comercial / liderazgo de BDEVs; no confirmado con el usuario todavia."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "PENDIENTE",
+          "notas": "Deberia velar por el diligenciamiento de iNPUT_Clientes.xlsx/INPUT_BDEVS.xlsx y por resolver la zona gris del fuzzy match."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "Sostiene los 3 notebooks (03/04/05) y el 'Modelo Semantico' de cada tabla."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "El fuzzy match de nombre de cliente contra BRONZE.bronze_clients (rapidfuzz.token_set_ratio) debe clasificar cada cliente huerfano en valido (>80), zona gris (50-80) o sin confianza (<=50), con overrides manuales documentados para los casos ya revisados.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Confirmado en el codigo (03_Limpieza_Clientes.ipynb): mismo umbral 80/50 aplicado igual a MTABS y a Presupuesto, con overrides (FALSOS_POSITIVOS_FUZZY, OVERRIDE_ID_FALSOS_POSITIVOS, CONFIRMADOS_ZONA_GRIS) documentados en el propio notebook."
+        },
+        {
+          "num": "2",
+          "categoria": "Ingesta de datos",
+          "regla": "La zona gris (score 50-80) y los casos sin match confiable (score<=50) del fuzzy match deben revisarse y resolverse antes de dar la reconciliacion de clientes por completa.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "Manual (revision de los prints del notebook)",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Segun CLAUDE.md ('Pendiente / no resuelto'), varios casos puntuales de zona gris siguen sin resolver, sin fecha comprometida."
+        },
+        {
+          "num": "3",
+          "categoria": "Ingesta de datos",
+          "regla": "Deben incorporarse los BDEVs faltantes en INPUT_BDEVS.xlsx para que ningun cliente quede sin SORTER_ENTRADA_BDEV/SORTER_PROPIO_BDEV por esta causa.",
+          "rol": "Usuario",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Segun CLAUDE.md, quedan pendientes Hugo Fernandez, Luis Ovalle, Nico Rozo y '4G ARCHITECTURE' (este ultimo posiblemente no sea un BDEV real, PENDIENTE revisar)."
+        },
+        {
+          "num": "4",
+          "categoria": "Calidad / Validacion",
+          "regla": "Los IDs placeholder ('0', 'NEWCLIENT'), que mezclan varios clientes reales distintos, no deben usarse para calcular atributos que describen a UN cliente en particular (PRIMER_SORTER, transicion a GWP, SORTER_LIFETIME, Procedencia, Ciclo Comercial).",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Aplicado consistentemente para SORTER_LIFETIME/Procedencia/Ciclo Comercial en MTABS.xlsx (quedan en blanco para esos IDs). CLAUDE.md documenta explicitamente que en Clientes_Distinct.xlsx el MISMO problema SIGUE PENDIENTE para PRIMER_SORTER/SORTER_TRANSICION/METODO_BASE/BASE_REF/Activo2026/EXISTE_DESDE_* -no se ha corregido ahi."
+        },
+        {
+          "num": "5",
+          "categoria": "Calidad / Validacion",
+          "regla": "Los hardcodes manuales aplicados dentro de un notebook (que no corrigen BRONZE/GOLD, solo la salida local) deben quedar acotados al minimo alcance posible, documentados en CLAUDE.md, y si son temporales, removidos en la fecha comprometida.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "El hardcode de B DEVELOPER de Exterior Cladding System Inc. (agosto 2026, ID 45ba49c8-6957-4e1a-9bc8-5cb37457e087) esta documentado con fecha de reversion 'septiembre 2026' en CLAUDE.md y en el propio notebook (04_Logica_Comercial.ipynb) -PENDIENTE confirmar si ya se removio, dado que a la fecha de esta auditoria (2026-09-24) ya se esta cerca de fin de mes."
+        },
+        {
+          "num": "6",
+          "categoria": "Continuidad operativa",
+          "regla": "Los notebooks deben tolerar reruns dentro del mismo kernel sin lanzar errores (ej. columnas ya borradas, comparaciones booleanas con placeholders en blanco).",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "pendiente",
+            "texto": "Sin levantar"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "CLAUDE.md documenta 2 gotchas activos de este tipo (drops no idempotentes sin errors='ignore', LossySetitemError al mezclar bool+NaN) como recordatorio de patron a seguir, no como un checklist verificado caso a caso en el codigo."
+        },
+        {
+          "num": "7",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "La cadena completa (03 -> 04 -> 05) debe poder ejecutarse de forma repetible y en el orden correcto, sin depender de que una sola persona recuerde el orden y la cadencia.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "na",
+            "texto": "N/A"
+          },
+          "observaciones": "No existe pipeline ni schedule en Fabric para esta cadena -confirmado directamente por el usuario ('no existe nada en Fabric montado ahora mismo'); toda la ejecucion es manual, notebook por notebook, en la maquina del Data Engineer."
+        },
+        {
+          "num": "8",
+          "categoria": "Consumo (dashboards-reportes)",
+          "regla": "El Power BI 'Data Comercial' y las tablas del Lakehouse (GOLD.gold_comercial_*) deben mantenerse sincronizados entre si.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Hallazgo: el BI lee directo los xlsx locales de Modelo Semantico/ (no las tablas GOLD), y hoy solo MTABS llego a escribirse a Fabric (una sola corrida de prueba, 2026-09-14, sin reconfirmar). El BI puede estar mostrando una version de los datos mas nueva o mas vieja que lo que hay en el Lakehouse, sin que nada lo detecte."
+        },
+        {
+          "num": "9",
+          "categoria": "Aprobacion de cambios",
+          "regla": "Las reglas de negocio (New Business -> GWP a los 12 meses, umbral de 24 meses para Ciclo Comercial, columnas exportadas de MTABS) deben quedar acordadas y aprobadas por un Owner de negocio formal, no solo documentadas en CLAUDE.md tras una conversacion con el usuario.",
+          "rol": "FALTA",
+          "persona": "FALTA",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "na",
+            "texto": "N/A"
+          },
+          "observaciones": "CLAUDE.md marca estas reglas como 'ya acordadas', pero no hay un Owner de negocio designado (ver Roles de Gobierno) que las apruebe o audite si cambian."
+        },
+        {
+          "num": "10",
+          "categoria": "Comunicacion",
+          "regla": "Debe existir un mecanismo para avisar si un paso de la cadena (03/04/05) falla o no se corre antes de que el BI se use en una presentacion o reunion comercial.",
+          "rol": "FALTA",
+          "persona": "FALTA",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "na",
+            "texto": "N/A"
+          },
+          "observaciones": "Pendiente por elaborar; hoy la deteccion de un paso no corrido o desactualizado depende de que alguien lo note manualmente."
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "33% (1 de 3)",
+          "cumple": "50% (1.5 de 3)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "50% (1 de 2)",
+          "cumple": "25% (0.5 de 2)"
+        },
+        {
+          "categoria": "Continuidad operativa",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Consumo (dashboards-reportes)",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Comunicacion",
+          "definida": "0% (0 de 1)",
+          "cumple": "0% (0 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "20% (2 de 10)",
+        "cumple": "29% (2 de 7)"
+      },
+      "historial": [
+        {
+          "fecha": "2026-09-24",
+          "cambio": "Creacion de esta ficha (Data Product 'Data Comercial').",
+          "solicitado": "Camilo Lyons"
+        }
+      ]
+    },
+    {
+      "id": "timesheet",
+      "nombre": "Timesheet",
+      "orden": 7,
+      "veredicto": "en riesgo",
+      "metricas": {
+        "documentado": 0.8889,
+        "cumplimiento": 0.5,
+        "confiabilidad": 0.4444
+      },
+      "titulo": "Timesheet (gold_task_time_logs_view)",
+      "tablas": "Tabla GOLD: gold_task_time_logs_view",
+      "preguntas": "¿Cuantas horas registro cada persona por tarea y proyecto, y en que se esta invirtiendo el tiempo del equipo?",
+      "decision": "Permite conocer en que tareas y proyectos se esta invirtiendo el tiempo del equipo, sirviendo de base para decidir sobre la asignacion de personas y el control de horas por proyecto.",
+      "definicion": "Task Time Logs es el registro, de las horas que cada persona reporto haber trabajado en una tarea (task) especifica de un proyecto, en un dia especifico. Es el dato de detalle mas granular de horas del que se tiene evidencia en el Lakehouse -no es un indicador calculado, es un registro directo que viene del hoursheet.\n\nCada fila representa: una persona (userId), en un proyecto (projectId), trabajando en una tarea (taskId) con su titulo/descripcion, en una fecha (date), reportando una cantidad de horas (hoursSpent).",
+      "formula": "N/A -no aplica una formula de calculo de negocio-. Es un registro directo de horas reportadas por persona/tarea/dia, tal como llega del sistema de origen.",
+      "donde_vive": "Fabric (workspace '4G Architecture'). Dentro del esquema GOLD.\n\nLineage: PostgreSQL (Hoursheet, task_time_logs) → Bronze (copia completa vía HS Refresh Pipeline) → Silver (ETL - Rentabilidades: cruce con 11 tablas Bronze más) → Gold (ETL - All Silver to Gold: limpieza de columnas y estandarización de mes) → gold_task_time_logs_view.\n\nOrquestación: todo corre dentro de Pipeline - Facturación: Flow Merged Tabs → HS Refresh Pipeline (20 tablas del sistema PM a Bronze, con alertas Teams por tabla) → ETLs to Silver → Silver to Gold.\n\nConfiabilidad: corre L-V, 8:50 am y 1:50 pm (hora Colombia), desde el 3 de marzo de 2026. Últimas 45 corridas (desde el 1 de sept.): 100% exitosas.",
+      "consumidores": "Se visualiza en 'Metricas Generales' (Power BI, workspace '4G Architecture'). Corresponde al BI de horas.",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Base de datos PostgreSQL del Hoursheet",
+          "ubicacion": "Tabla principal del HS: public.task_time_logs, + 19 tablas relacionadas del mismo sistema (tasks, projects, clients, project_agreements, teams, team_members, users, business_units, task_time_log_types, services, agreement_services, project_groups, tags, etc.)",
+          "formato": "Base de datos PostgreSQL (esquema 'public', 20 tablas relacionales)",
+          "responsable": "4G",
+          "diligencia": "4G",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "La base de datos se mantiene actualizada permanentemente, sin embargo la ingesta a fabric y el consumo de la base de datos esta establecido 2 veces por dia."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento / generacion del dato en la base de datos de origen.",
+          "frecuencia": "Depende de la plataforma del HS. externo -no se audita aqui.",
+          "mecanismo": "Sin levantar",
+          "detalle": "Depende de la plataforma del HS. externo -no se audita aqui.",
+          "responsable": "N/A",
+          "estado": {
+            "codigo": "na",
+            "texto": "N/A"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del pipeline completo (HS Refresh Pipeline -> ETLs to Silver -> Silver to Gold)",
+          "frecuencia": "Lunes a Viernes, dos veces al dia (08:50 y 13:50, hora Colombia).",
+          "mecanismo": "Automatico",
+          "detalle": "Schedule activo desde 2026-03-03 dentro de 'Pipeline - Facturacion' (Lunes-Viernes, 08:50 y 13:50 hora Colombia). De las ultimas 45 ejecuciones registradas (desde 2026-09-01), el 100% completo exitosamente.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion del ETL Silver -> Gold (notebook compartido)",
+          "frecuencia": "Corre encadenado dentro del mismo 'Pipeline - Facturacion', inmediatamente despues de 'HS Refresh Pipeline'.",
+          "mecanismo": "Automatico",
+          "detalle": "Ver fila anterior -mismo schedule y mismo historial de exito del 100%.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "5",
+          "elemento": "Actualizacion / refresh del dashboard o reporte BI",
+          "frecuencia": "BI Metricas Generales ---> Diaria. 8:00 am y 3:00 pm\n\nBI Rentabilidades ---> Manual",
+          "mecanismo": "Manual",
+          "detalle": "BI Metricas Generales ---> Diaria. 8:00 am y 3:00 pm\n\nBI Rentabilidades ---> Manual",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "Equipo del Timesheet",
+          "notas": "Deberia responder por la exactitud del dato de horas por tarea ante el negocio."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Process Engineer / OM / PM",
+          "notas": "Deberia velar por la calidad del dato en el sistema de origen."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "Sostiene un pipeline confirmado activo, con schedule y alertas de Teams funcionando (100% de exito en las ultimas 45 ejecuciones); el mecanismo de deduplicacion en la transformacion Silver no tiene owner tecnico claro hoy."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "Debe existir un unico mecanismo de ingesta claro y documentado, con schedule activo, que cargue los datos del sistema de origen (HS) hacia Bronze/Silver.",
+          "rol": "Data Engineer",
+          "persona": "Data Engineer - Camilo Lyons",
+          "mecanismo": "Copy Job Fabric",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "El mecanismo es 'HS Refresh Pipeline' (desde PostgreSQL), invocado dentro de 'Pipeline - Facturacion', con schedule activo (Lunes-Viernes 08:50/13:50 hora Colombia) y 100% de exito en las ultimas 45 ejecuciones."
+        },
+        {
+          "num": "2",
+          "categoria": "Ingesta de datos",
+          "regla": "Para usuarios que en un periodo en especifico cambiaron de area, se debe entregar en un csv el periodo en que cambiaron de area y su id de usuario/area.",
+          "rol": "Process Engineer / OM / PM",
+          "persona": "Process Engineer / OM / PM",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "3",
+          "categoria": "Ingesta de datos",
+          "regla": "La transformacion que construye SILVER.Silver_Task_time_logs_view no debe introducir filas duplicadas al unir bronze_logs con las demas tablas de dimension del sistema PM.",
+          "rol": "Data Engineer",
+          "persona": "Data Engineer - Camilo Lyons",
+          "mecanismo": "Script de calidad (verificado con SQL para esta auditoria)",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Pendiente construir Script de Validacion. Actualmente esto solo es revisado en celdas de SQL"
+        },
+        {
+          "num": "4",
+          "categoria": "Calidad / Validacion",
+          "regla": "taskTimeLogId debe ser unico -es la llave natural de cada registro de horas.\n\nNo debe existir duplicados generados en los Joins\n\nLa fecha (date) de cada registro debe estar dentro de un rango de tiempo razonable (no fechas futuras imposibles).\n\nLos campos clave (userId, projectId, taskId, hoursSpent) no deben quedar vacios, y hoursSpent no debe ser negativo.",
+          "rol": "Data Engineer",
+          "persona": "Data Engineer - Camilo Lyons",
+          "mecanismo": "Script de calidad (verificado con SQL para esta auditoria)",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Pendiente construir Script de Validacion. Actualmente esto solo es revisado en celdas de SQL"
+        },
+        {
+          "num": "5",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "Debe existir un mecanismo activo de alerta cuando la tabla de origen deja de actualizarse por mas del tiempo esperado.",
+          "rol": "Data Engineer",
+          "persona": "Data Engineer - Camilo Lyons",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Existe un notebook diseñado exactamente para esto ('Check Update - Task_time_logs_view'), con alerta via Power Automate si pasan mas de 36 horas sin actualizacion -pero su schedule esta deshabilitado (enabled=false), y la tabla que monitorea ('dbo.Task_time_logs_view') ya no existe en el catalogo -si se activara hoy tal cual esta, fallaria de inmediato."
+        },
+        {
+          "num": "6",
+          "categoria": "Calidad / Validacion",
+          "regla": "Debe existir monitoreo constante del consumo de capacidad de Fabric que tiene este data product",
+          "rol": "Data Engineer",
+          "persona": "Data Engineer - Camilo Lyons",
+          "mecanismo": "Revision directa en Fabric",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "7",
+          "categoria": "Aprobacion de cambios",
+          "regla": "FALTA: no existe un proceso formal para aprobar y/o solicitar cambios en la logica de la ETL o BI",
+          "rol": "Data Engineer",
+          "persona": "Data Engineer - Camilo Lyons",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Pendiente por elaborar."
+        },
+        {
+          "num": "8",
+          "categoria": "Ingesta de datos",
+          "regla": "Cada empleado debe registrar sus horas trabajadas de forma completa y oportuna -estos datos alimentan directamente los calculos del BI de Rentabilidades por persona-. PENDIENTE POR DEFINIR: fecha limite exacta de cada mes antes de la cual las horas deben estar completas, ligada al cierre de facturacion mensual.",
+          "rol": "Todos los empleados",
+          "persona": "Todos los empleados",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "La dependencia con el BI de Rentabilidades queda documentada, pero falta definir la fecha limite exacta de cada mes y quien hace seguimiento a que se cumpla."
+        },
+        {
+          "num": "9",
+          "categoria": "Cierre / Congelamiento",
+          "regla": "Una vez cerrada oficialmente la data del BI cada mes, no se debe agregar ni modificar horas de meses anteriores en el sistema de origen -el dato del BI de ese mes debe quedar inmutable.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Esta política es acuerdo de proceso sin control tecnico? O existe un mecanismo que este funcionando ahora mismo desde la plataforma del HS para cerrar el ajuste de horas?"
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "75% (3 de 4)",
+          "cumple": "75% (3 de 4)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "100% (2 de 2)",
+          "cumple": "75% (1.5 de 2)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Cierre / Congelamiento",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "89% (8 de 9)",
+        "cumple": "50% (4.5 de 9)"
+      },
+      "historial": []
+    },
+    {
+      "id": "capacidad-instalada",
+      "nombre": "Capacidad Instalada",
+      "orden": 8,
+      "veredicto": "en riesgo",
+      "metricas": {
+        "documentado": 1.0,
+        "cumplimiento": 0.5714,
+        "confiabilidad": 0.5714
+      },
+      "titulo": "Capacidad Instalada",
+      "tablas": "capacidad_instalada_global, capacidad_instalada_agrupada",
+      "veredicto_ficha": "en riesgo",
+      "preguntas": "¿Cuanta capacidad de trabajo facturable tiene disponible cada persona y cada linea de negocio, mes a mes?",
+      "decision": "Permite decidir si el personal actual alcanza para cumplir el presupuesto del mes en curso y de los meses siguientes, o si se requiere gestionar personal adicional, horas extra o tercerizacion.",
+      "definicion": "Capacidad Instalada es un indicador mensual, calculado persona por persona y agregado por linea de negocio, que estima cuanta capacidad de trabajo facturable tiene realmente disponible 4G Architecture en un mes dado, expresada en dolares (USD). Se calcula combinando cuantas horas laborales tiene cada persona ese mes, que tan avanzada esta en su curva de aprendizaje (una persona nueva no rinde al 100% desde el dia uno), cuanto tiempo estuvo realmente ausente (vacaciones, incapacidades, etc.), y que porcentaje de su tiempo es facturable a cliente. Para personas con un contrato exclusivo (tarifa fija mensual en vez de por hora), la capacidad se calcula directamente a partir de ese valor contratado, no de la formula por hora. El indicador se reporta en tres versiones porque cada una responde una pregunta distinta sobre el mismo mes:\n\nCI_Real -lo que la persona efectivamente aporto-:\n  • Si descuenta la curva de aprendizaje de la persona ese mes\n  • Si descuenta las horas de ausencia de ese dia especifico (vacaciones, incapacidad, etc.)\n  • Tiene en cuenta el %FACT\n  • Si la persona tiene tarifa exclusiva de cliente (VEXC), usa ese valor en vez de RATE\n  • Da 0 si no es dia laboral o si la curva de esa persona esta en 0%\n\nCI_Teorica / \"CI Normal\" -lo que deberia haber podido aportar-:\n  • Si descuenta la curva de aprendizaje de la persona ese mes\n  • NO descuenta las ausencias puntuales del dia (a diferencia de la Real)\n  • Si la curva esta exactamente en 0% o ya en 100%, se castiga con un factor fijo de 0.85 en vez de aplicar la curva directo\n  • Tiene en cuenta el %FACT (excepto en el caso de tarifa exclusiva VEXC, ahi no se vuelve a multiplicar)\n  • Da 0 si no es dia laboral o si la curva esta en 0%\n\nCI_Maxima -el techo teorico-:\n  • Personas al 100% en curva (no aplica ningun % de curva de aprendizaje, es el techo)\n  • No tiene en cuenta novedades ni ausencias\n  • No se castiga con el 0.85 como la Teorica\n  • Tiene en cuenta el %FACT\n  • Da 0 unicamente si no es dia laboral",
+      "formula": "EXTRAIDO DEL CODIGO (notebook 'ETL - Capacidad instalada')\n\n========================================\n1) VARIABLES QUE INTERVIENEN (significado y unidad)\n========================================\nRATE           = valor por hora de la persona. Unidad: USD por hora ($/h).\nhoras_lab_dia  = horas laborales esperadas ese dia (sale de bronze_Horas_Lab_Mes y del calendario de festivos). Unidad: horas (h).\nhoras_ausencia_dia = horas de ese dia que la persona estuvo ausente (vacaciones, incapacidad, licencia, permiso, training, etc. -ver lista exacta en politica #4-). Unidad: horas (h).\nFACT           = Que tanto % es facturable la persona. Si FACT es NULL, se asume 1 = 100%. Adimensional (0 a 1).\nCurva          = la curva de aprendizaje que trae el archivo de origen para esa persona en ese mes especifico -es el dato crudo digitado por el area-. Unidad: porcentaje (0 a 100).\ncv_calculado / cv_calculado_2 = la curva YA PROYECTADA por el ETL a partir de 'Curva' (ver seccion 2). Es la que realmente se usa en la formula. Unidad: porcentaje (0 a 100), se divide entre 100 en la formula para volverla fraccion.\nVEXC ('valor de exclusividad') = monto fijo que un cliente paga por tener a esa persona de forma exclusiva/dedicada, en vez de cobrarse por tarifa horaria normal. Unidad: USD por mes ($/mes) -el codigo lo reparte entre los dias del mes, ver seccion 3-.\n\n========================================\n2) COMO SE PROYECTA LA CURVA (cv_calculado y cv_calculado_2)\n========================================\nPara el mes ACTUAL o meses PASADOS (meses_desde_base <= 0): se usa el valor de 'Curva' tal cual viene del archivo de origen, sin proyectar nada.\nPara meses FUTUROS (meses_desde_base >= 1): el ETL PROYECTA como deberia avanzar la curva, segun en que escalon este 'Curva' hoy y cuantos meses faltan. Existen DOS escalas de proyeccion en paralelo (por eso hay dos juegos de resultados en las tablas):\n\n  a) Curva 'normal' (0-15-30-50-75-85-100) -> genera cv_calculado_2, la que USA la formula principal de CI_Real/CI_Teorica/CI_Maxima:\n  b) Curva alterna 'CurvaDani' (0-0-50-100, mas gruesa, solo 3 escalones) -> genera cv_calculado, y ese resultado alimenta EXCLUSIVAMENTE las columnas paralelas CI_Real_Curva_0_0_50_100 / CI_Teorica_Curva_0_0_50_100 (no la formula principal):\n\nLa curva oficial vigente para reportar Capacidad Instalada es la a)(0-15-30-50-75-85-100). La curva de la opcion b se realizó en su momento con la finalidad de comparar valores y estudiar otros escenarios.\n========================================\n3) FORMULA COMPLETA, POR PERSONA Y POR DIA (usando cv_calculado_2; la variante 'CI_Curva_0_0_50_100' es identica pero sustituyendo cv_calculado_2 por cv_calculado)\n========================================\nLas tres metricas comparten la misma logica de tres casos especiales, y solo difieren en la formula del caso 'normal':\n\nCI_Real (capacidad REAL ejecutada, descontando ausencias del dia):\n  • Si cv_calculado_2 = 0 -> CI_Real = 0\n  • Si VEXC > 0 (persona con tarifa exclusiva de cliente, no por hora) -> CI_Real = (VEXC / dias_del_mes_con_dato) * FACT\n  • Si horas_lab_dia = 0 (no es dia laboral) -> CI_Real = 0\n  • En cualquier otro caso -> CI_Real = RATE * horas_lab_dia * (cv_calculado_2/100) * (1 - horas_ausencia_dia/horas_lab_dia) * FACT\n  (resultado redondeado a 2 decimales; unidad final: USD)\n\nCI_Teorica / 'CI Normal' (lo que deberia poder ejecutar, SIN descontar ausencias del dia):\n  • Si cv_calculado_2 = 0 -> CI_Teorica = 0\n  • Si VEXC > 0 -> CI_Teorica = VEXC / dias_del_mes_con_dato (aqui NO se vuelve a multiplicar por FACT)\n  • Si horas_lab_dia = 0 -> CI_Teorica = 0\n  • Si 0 < cv_calculado_2 < 100 -> CI_Teorica = RATE * horas_lab_dia * (cv_calculado_2/100) * FACT\n  • Si cv_calculado_2 es 0% o 100% (recien empieza o ya esta 100% rampeada) -> CI_Teorica = RATE * horas_lab_dia * (cv_calculado_2/100) * FACT * 0.85   [factor fijo de 85%, sin sustento documentado de por que 0.85 exactamente -pendiente aclarar con el area]\n\nCI_Maxima (el TECHO: sin descontar curva de aprendizaje NI ausencias):\n  • Si VEXC > 0 -> CI_Maxima = (VEXC / dias_del_mes_con_dato) * FACT\n  • Si horas_lab_dia = 0 -> CI_Maxima = 0\n  • En cualquier otro caso -> CI_Maxima = RATE * horas_lab_dia * FACT\n  (CI_Maxima es la unica que NUNCA depende de la curva de aprendizaje)\n\nNota sobre 'dias_del_mes_con_dato': el codigo divide VEXC (mensual) entre la cantidad de filas/dias que esa persona tiene registrados ese mes especifico (COUNT(*) OVER PARTITION BY persona+año+mes) -no siempre son los dias calendario del mes completo, depende de cuantos dias vengan cargados en el archivo de origen para esa persona ese mes.\n\n'Silver_Capacidad_Instalada_Agrupada' es un SUM mensual de estas mismas seis columnas (CI_Real, CI_Teorica, CI_Maxima y sus 3 variantes _Curva_0_0_50_100), agrupado por persona y mes.",
+      "donde_vive": "En Fabric (workspace '4G Architecture'):\n- Pipeline: 'Pipeline - Capacidad Instalada'. Orquesta en orden: (1) Dataflow 'Gen2 - Capacidad instalada' [ingesta ARQ/CLA/ENG/GLA + Festivos Colombia] y en paralelo Dataflow 'Tablas CMS' [ingesta CMS], (2) Notebook 'ETL - Capacidad instalada' [Bronze->Silver, calculo de formula], (3) Notebook 'ETL - All Silver to Gold' [Silver->Gold].\n- Bronze: BRONZE.bronze_recursos_architecture, bronze_recursos_cladding, bronze_recursos_cms, bronze_recursos_eng, bronze_recursos_glazing, bronze_Horas_Lab_Mes, bronze_festivos_colombia.\n- Silver: SILVER.silver_capacidad_instalada_global (grano diario), SILVER.silver_capacidad_instalada_agrupada (grano mensual).\n- Gold: GOLD.gold_capacidad_instalada_global, GOLD.gold_capacidad_instalada_agrupada.\n- Lineage completo (Bronze -> Silver -> Gold) ya registrado en OpenMetadata.\nCONFIRMADO: no existe ningun Schedule configurado en Fabric para este pipeline (GET .../jobs/Pipeline/schedules devuelve vacio); las ultimas ejecuciones registradas son 100% manuales (invokeType=Manual). Verificado 2026-08-31.",
+      "consumidores": "Power BI: 'Metricas CEO', tambien alojado en Microsoft Fabric (workspace '4G Architecture')",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Archivos de recursos por linea de negocio (uno por cada linea)",
+          "ubicacion": "Confirmado en el Dataflow Gen2 'Capacidad instalada' (Fabric), una consulta por linea:\n- ARQ: OneDrive personal (cuenta [correo interno]) > 4G Shared/09 Proyecciones/2026/AR - PM's Projection Log.xlsx\n- CLA: OneDrive personal (cuenta [correo interno]) > CLADDING COORDINATION/05. Bases de datos Cladding/CLA - Proyeccion.xlsx\n- ENG: mismo OneDrive que ARQ (mflorez) > 4G Shared/09 Proyecciones/2026/ENG Proyeccion - 2026.xlsx\n- GLA: mismo OneDrive que CLA (lsanchez) > GLAZING COORDINATION/GLA - Proyeccion 2026.xlsx\n- CMS: OneDrive personal de OTRA cuenta y OTRO dominio ([correo interno]) > carpeta 'Archivos de chat de Microsoft Teams'/CMS Proyeccion - 2026.xlsx",
+          "formato": "Excel (.xlsx), un archivo por linea de negocio, con una columna por dia del año (formato ancho; el ETL lo despivotea).",
+          "responsable": "Cada archivo vive en el OneDrive personal de una cuenta especifica (ver Ubicacion) -eso no confirma que en todos los casos esa persona sea el responsable del archivo\n- ARQ: Vanessa Del Valle\n- CLA: Leidy Sanchez\n- ENG: Angela Insignares\n- GLA: Alex Algarin\n- CMS: Luisa Lopera",
+          "diligencia": "Process Engineer / PMs",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Nota de gobierno: CMS vive en un dominio de correo distinto (4gestimators.com, no 4garchitecture.com.co) y en una carpeta de 'chat de Teams' -ubicacion fragil, dependiente de una cuenta personal ajena a la organización principal y ajena al data engineer."
+        },
+        {
+          "num": "2",
+          "nombre": "Tablas de referencia adicionales: bronze_Horas_Lab_Mes (configuracion de horas laborales) y bronze_festivos_colombia (calendario de festivos Colombia) -agrupadas en esta unica fila para no alterar la estructura de la plantilla-.",
+          "ubicacion": "bronze_festivos_colombia: confirmado en el mismo Dataflow -proviene del MISMO archivo que Cladding (CLA - Proyeccion.xlsx, cuenta [correo interno]), tabla 'Tabla2'- no es una fuente independiente.\nbronze_Horas_Lab_Mes: el Dataflow solo la referencia como tabla YA EXISTENTE en Bronze (Lakehouse); no se identifico en este dataflow desde que archivo/proceso se carga originalmente.",
+          "formato": "festivos_colombia y Horas_Lab_Mes: pestaña/tabla de un Excel (.xlsx) compartido con Cladding.",
+          "responsable": "PENDIENTE",
+          "diligencia": "PENDIENTE",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "No existe responsable actual de la fuente ni persona que diligencia/actualiza oficialmente"
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de los archivos de recursos por linea (ver Fuentes de datos)",
+          "frecuencia": "Diaria, debe estar lista antes del cierre de cada semana y antes del comité de los jueves",
+          "mecanismo": "Manual",
+          "detalle": "Se hace manualmente porque cada linea de negocio diligencia su propio archivo; no hay una fecha/hora fija dentro del mes, solo el limite de 'antes del cierre de semana'.",
+          "responsable": "Process Engineer (por linea de negocio)",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del pipeline / ETL (bronze -> silver -> gold)",
+          "frecuencia": "Debido a que su ejecución es manual, no hay una frecuencia esperada formalmente definida ni configurada en Fabric. Sin embargo suele ejecutarse los miercoles de cada semana en un horario entre 2-4pm",
+          "mecanismo": "Manual",
+          "detalle": "CONFIRMADO en Fabric: no existe ningun Schedule para este pipeline. Las ultimas ejecuciones registradas tienen invokeType=Manual (ejemplos reales: 3 ejecuciones el 2026-08-26 en horarios distintos, mas ejecuciones el 2026-08-20 y 2026-08-27) -confirma que el Data Engineer lo dispara a mano, sin cadencia fija, potencialmente varias veces el mismo dia.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Se sabe que el Data Engineer sostiene el pipeline y que lo ejecuta multiples veces de manera manual, usualmente los miercoles."
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de los scripts de monitoreo de calidad",
+          "frecuencia": "Coincide con cada corrida manual del notebook ETL -no es un proceso independiente.",
+          "mecanismo": "Manual",
+          "detalle": "CONFIRMADO en el codigo: no son scripts independientes. Son celdas de validacion (conteo total, IDs distintos, años presentes, valores distintos de 'valor', conteo de nulos) embebidas dentro del mismo notebook 'ETL - Capacidad instalada', una por linea de negocio (CLA, ARQ, CMS, ENG, GLA). Se ejecutan automaticamente CUANDO alguien corre el notebook completo, pero solo imprimen resultados en pantalla: no generan alertas, no notifican a nadie y no bloquean el pipeline si detectan un problema.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "observaciones": "Existen los scripts, pero viven dentro de la misma ETL, sin cadencia y sin notificar a alguien."
+        },
+        {
+          "num": "4",
+          "elemento": "Actualizacion / refresh del dashboard o reporte de Power BI",
+          "frecuencia": "Debido a que su ejecución es manual, no hay una frecuencia esperada formalmente definida ni configurada en Fabric. Sin embargo suele ejecutarse los miercoles de cada semana en un horario entre 2-4pm",
+          "mecanismo": "Manual",
+          "detalle": "Se ejecuta manual o a petición",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "5",
+          "elemento": "Cierre / Captura de la data tipo snapshot",
+          "frecuencia": "Ultimo dia laboral del mes, a fin de jornada. \nA excepcion de ARCH, para el cual la data suele quemarse una semana antes de fin de mes",
+          "mecanismo": "Manual",
+          "detalle": "Depende de: Ejecucion del pipeline / ETL (bronze -> silver -> gold)",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Mecanismo claro y, en apariencia, aplicado por el proceso."
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "Daniela Ibarra - CEO\nCarolina Carmona - COO\nEduardo Senior - COO",
+          "notas": "Deberia aprobar la formula y las reglas, y responder por la exactitud del dato ante la empresa."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Process Engineer",
+          "notas": "Deberia velar por el cumplimiento diario de las reglas de calidad en representacion del Owner."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "Sostiene el pipeline y los scripts de monitoreo de calidad (ver registro de politicas)."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "Todo usuario debe tener fecha de ingreso (para proyectar capacidad incluyendo ingresos futuros); fechas anteriores al ingreso tienen capacidad y horas en cero.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle\n- CLA: Leidy Sanchez\n- ENG: Angela Insignares\n- GLA: Alex Algarin\n- CMS: Luisa Lopera",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Verificado con query sobre SILVER.silver_capacidad_instalada_global el 2026-08-31: 4,147 de 155,908 filas (2.7%) tienen fecha_ingreso NULA. El codigo no rechaza ni marca estos casos, solo los usa aguas abajo en el calculo."
+        },
+        {
+          "num": "2",
+          "categoria": "Ingesta de datos",
+          "regla": "Si el usuario se retiro, debe tener fecha de retiro (puede quedar en blanco si no aplica); fechas posteriores al retiro tienen capacidad instalada cero.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle\n- CLA: Leidy Sanchez\n- ENG: Angela Insignares\n- GLA: Alex Algarin\n- CMS: Luisa Lopera",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "3",
+          "categoria": "Ingesta de datos",
+          "regla": "Se pueden agregar columnas libremente a los archivos de recursos por linea, pero no se deben modificar las columnas esenciales del ejercicio de capacidad instalada.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle\n- CLA: Leidy Sanchez\n- ENG: Angela Insignares\n- GLA: Alex Algarin\n- CMS: Luisa Lopera",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "No hay control tecnico que impida modificar columnas esenciales por error. Ocasionalmente CMS presenta modificaciones en las columnas"
+        },
+        {
+          "num": "4",
+          "categoria": "Calidad / Validacion",
+          "regla": "Las 'novedades' de cada linea deben estar unicamente dentro de este catalogo cerrado: Vacaciones, Licencia, Incapacidad, Family Day, Permisos, Training.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle\n- CLA: Leidy Sanchez\n- ENG: Angela Insignares\n- GLA: Alex Algarin\n- CMS: Luisa Lopera",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Gap mas critico: El area de CMS realiza un calculo aparte de la capacidad instalada"
+        },
+        {
+          "num": "5",
+          "categoria": "Ingesta de datos",
+          "regla": "Cada usuario debe contener un valor de curva de aprendizaje para su mes corriente.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle\n- CLA: Leidy Sanchez\n- ENG: Angela Insignares\n- GLA: Alex Algarin\n- CMS: Luisa Lopera",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Verificado con query sobre SILVER.silver_capacidad_instalada_global el 2026-08-31 para el mes mas reciente disponible (sep-26, 13,530 filas): 540 filas (4.0%) con 'Curva' nula y 480 filas (3.5%) con 'CV_Calculado' nulo."
+        },
+        {
+          "num": "6",
+          "categoria": "Cierre / Congelamiento",
+          "regla": "Al cierre de mes (ultimo dia, fin de jornada) se sella la data del mes y queda inmutable; desde el dia 1 del mes siguiente se cargan los registros nuevos.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Mecanismo de congelamiento claro y, en apariencia, aplicado por el proceso."
+        },
+        {
+          "num": "7",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "Sostener el pipeline: actualizaciones correctas de tablas bronze/silver/gold y funcionamiento del ETL principal de capacidad instalada.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Responsabilidad clara y asignada; falta persona backup si el Data Engineer no esta disponible.\n\nEvidencia adicional (verificado 2026-08-31): las ultimas ejecuciones registradas en Fabric para este pipeline (multiples corridas entre el 20 y el 27 de agosto de 2026) muestran status='Completed' sin fallas, lo que respalda que el pipeline efectivamente se sostiene y corre con exito cuando se ejecuta."
+        },
+        {
+          "num": "8",
+          "categoria": "Calidad / Validacion",
+          "regla": "Sostener los scripts creados para monitoreo de errores y control de calidad en los datos.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "No son scripts de monitoreo separados ni automaticos. Son celdas de validacion (conteos, valores distintos, nulos) embebidas dentro del mismo notebook ETL, una por linea de negocio, que solo imprimen resultados en pantalla cuando alguien corre el notebook manualmente. No generan alertas, no notifican a nadie y no bloquean el pipeline si encuentran un problema."
+        },
+        {
+          "num": "9",
+          "categoria": "Calculo / Formula",
+          "regla": "Existe una formula de calculo de Capacidad Instalada documentada y aprobada formalmente. Revisar sección 'Formula(s) de calculo'",
+          "rol": "Owner de negocio + Process Engineer + Data Engineer",
+          "persona": "Owner de negocio + Process Engineer + Data Engineer",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Gap mas critico: El area de CMS realiza un calculo aparte de la capacidad instalada"
+        },
+        {
+          "num": "10",
+          "categoria": "Aprobacion de cambios",
+          "regla": "FALTA: no existe un proceso formal para aprobar cambios a las reglas de entrada, al catalogo de novedades o a la formula.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Pentiente por elaborar"
+        },
+        {
+          "num": "11",
+          "categoria": "Comunicacion",
+          "regla": "FALTA: no existe un mecanismo para avisar a los consumidores cuando cambia una regla, la formula o el catalogo de novedades.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Pentiente por elaborar"
+        },
+        {
+          "num": "12",
+          "categoria": "Continuidad operativa",
+          "regla": "FALTA: no hay documentado a quien escalar ni que hacer si el Process Engineer o el Data Engineer no estan disponibles.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "no",
+            "texto": "No se cumple / existe version paralela"
+          },
+          "observaciones": "Pentiente por elaborar"
+        },
+        {
+          "num": "13",
+          "categoria": "Consumo (dashboards-reportes)",
+          "regla": "La capacidad instalada OFICIAL es el numero que se visualiza en el Bi: Metricas CEO",
+          "rol": "Owner de negocio + Process Engineer + Data Engineer",
+          "persona": "Owner de negocio + Process Engineer + Data Engineer",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Gap mas critico: El area de CMS realiza un calculo aparte de la capacidad instalada"
+        },
+        {
+          "num": "14",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "El Process Engineer de cada linea de negocio debe mantener actualizado el archivo de recursos de su linea de forma semanal -antes del cierre de cada semana y antes del comite de los jueves, y en todo caso antes del cierre mensual de la capacidad instalada.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle\n- CLA: Leidy Sanchez\n- ENG: Angela Insignares\n- GLA: Alex Algarin\n- CMS: Luisa Lopera",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "100% (4 de 4)",
+          "cumple": "88% (3.5 de 4)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "100% (2 de 2)",
+          "cumple": "50% (1 de 2)"
+        },
+        {
+          "categoria": "Cierre / Congelamiento",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "100% (2 de 2)",
+          "cumple": "100% (2 de 2)"
+        },
+        {
+          "categoria": "Calculo / Formula",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Comunicacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Continuidad operativa",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        },
+        {
+          "categoria": "Consumo (dashboards-reportes)",
+          "definida": "100% (1 de 1)",
+          "cumple": "50% (0.5 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "100% (14 de 14)",
+        "cumple": "57% (8 de 14)"
+      },
+      "historial": []
+    },
+    {
+      "id": "facturacion",
+      "nombre": "Facturacion",
+      "orden": 9,
+      "veredicto": "en riesgo",
+      "metricas": {
+        "documentado": 0.8462,
+        "cumplimiento": 0.7692,
+        "confiabilidad": 0.6509
+      },
+      "titulo": "Tabla de Facturación",
+      "tablas": "BRONZE.MTABS_DSET (no existe tabla GOLD para este proceso hoy)",
+      "veredicto_ficha": "en riesgo",
+      "preguntas": "¿Cuanto factura realmente 4G Architecture a sus clientes cada mes, por proyecto, cliente y linea de negocio?",
+      "decision": "Sirve de base para medir rentabilidades, VPU, VPV y VPC",
+      "definicion": "La tabla de facturacion del Fabric Lakehouse BRONZE.MTABS_DSET proviene del archivo excel \"MERGED TABS\", el cual contiene el registro mensual, por cliente/proyecto/agreement, de lo que 4G Architecture efectivamente facturó a sus clientes cada mes -y de lo que se trabajó pero NO se facturo ese mes (Hoja: 'NO FACTURACION')-. A diferencia de otros Data Products de esta ficha, este NO es un indicador calculado a partir de una formula: es un registro directo de cifras que cada Process Engineer digita mensualmente en el Excel compartido 'MERGED TABS', bajo su propio criterio y conocimiento del area.",
+      "formula": "N/A -no aplica una formula de calculo-. Este Data Product no deriva un numero a partir de otras variables: es un registro directo de la cifra de facturacion tal como la reporta cada Process Engineer en el Excel MERGED TABS (columna FACTURACION), sin transformacion matematica de por medio en el paso Bronze.",
+      "donde_vive": "En Fabric (workspace '4G Architecture'):\n- Fuente: Excel 'MERGED TABS.xlsx', OneDrive/SharePoint personal de [correo interno] (4G Shared/09 Proyecciones/MERGED TABS.xlsx). Solo se usan las hojas 'FACTURACION GENERAL' y 'NO FACTURACION'.\n\n- Ingesta: Dataflow Gen2 'Flow Merged Tabs' lee la tabla Excel llamada 'MTABS' (dentro de la hoja FACTURACION GENERAL) y la carga en BRONZE.MTABS_DSET -unica tabla de este proceso, no existe GOLD todavia\n\n- GAP: la hoja 'NO FACTURACION' no tiene una ingesta activa a Fabric hoy. Existe una tabla BRONZE.bronze_No_Facturacion con columnas compatibles, pero no esta en uso -es de una version anterior del proceso-. Lo correcto seria que esta ingesta si existiera.\n\n- Multiples reportes de Power BI consumen el Excel MERGED TABS DIRECTAMENTE (sin pasar por Fabric/Lakehouse) -una via de acceso paralela que no queda documentada ni gobernada por este flujo Bronze.\n\n- Calidad de datos: existe un script LOCAL (fuera de Fabric) que genera un reporte de calidad en Excel con validaciones sobre lo digitado -corre manualmente, deliberadamente fuera de Fabric para no consumir capacidad F2-. Este script es DISTINTO de las alertas automaticas de Teams configuradas en el pipeline de Fabric (ver Registro de Politicas, categoria Calidad/Validacion).",
+      "consumidores": "En Fabric: 'Rentabilidades - Persona' (Report + Semantic Model, workspace 4G Architecture). \n\nEl BI oficial de Rentabilidades-Persona consume la tabla directa del excel (MERGED TABS) sin pasar por la tabla BRONZE.MTABS_DSET",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Excel compartido 'MERGED TABS' (hojas FACTURACION GENERAL y NO FACTURACION)",
+          "ubicacion": "[enlace interno] Shared/09 Proyecciones/MERGED TABS.xlsx.\n\nHojas usadas: 'FACTURACION GENERAL' (tabla Excel 'MTABS') y 'NO FACTURACION'",
+          "formato": "Excel (.xlsx) compartido vía SharePoint/OneDrive, editado por multiples personas a la vez.",
+          "responsable": "Responsables del llenado por area:\n- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "diligencia": "Cada Process Engineer llena la informacion de su propia area (ver nombres exactos en la columna 'Responsable de la fuente').",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "RIESGO OPERATIVO: el Excel ya es dificil de manejar por su tamaño y por tener muchas personas editando a la vez, volviendolo lento. \n\nExiste una propuesta ya diseñada y probada con datos iniciales -dividir este Excel en un archivo por area y unirlos despues con Power Query- pero NUNCA SE IMPLEMENTO. A futuro (sin fecha definida) el equipo de HS esta construyendo un modulo de facturacion que reemplazaria este Excel, pero no se puede contar con eso todavia."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la(s) fuente(s) de datos (ver seccion anterior)",
+          "frecuencia": "Mensual -coincide con el cierre de facturacion del mes.",
+          "mecanismo": "Manual",
+          "detalle": "Se llena a finales de mes y, sobre todo, en los primeros dias del mes siguiente. No hay una fecha/hora limite exacta documentada.",
+          "responsable": "Ver nombres exactos por area en Fuentes de datos de entrada (fila 15).",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del Gen2",
+          "frecuencia": "Lunes-Miercoles-Viernes-Sabado. 7am",
+          "mecanismo": "Automatico",
+          "detalle": "Lunes-Miercoles-Viernes-Sabado. 7am",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de scripts de calidad / monitoreo",
+          "frecuencia": "Se corre cuando los Process Engineer van llenando la data (no automatico).",
+          "mecanismo": "Manual",
+          "detalle": "Existen DOS mecanismos distintos:\n\n1) Alertas automaticas de Microsoft Teams configuradas en 'Pipeline - Facturacion' -EXISTEN y notifican a través de TEAMS, pero llevan tiempo en descuido sin mantenimiento.\n\n2) Un script LOCAL -fuera de Fabric, deliberadamente, para no consumir capacidad F2- que genera un reporte de calidad de datos (data quality report) en Excel. Este es el que realmente se usa hoy para detectar inconsistencias; corre manualmente, tipicamente mientras los Process Engineer llenan la data.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          }
+        },
+        {
+          "num": "4",
+          "elemento": "Actualizacion / refresh del dashboard o reporte BI",
+          "frecuencia": "Modificado en cierre de Julio: Paso a ser ejecucion manual en vez de programada. Por motivos de calidad de la información para la reunion de cierre de mes.",
+          "mecanismo": "Manual",
+          "detalle": "Modificado en cierre de Julio: Paso a ser ejecucion manual en vez de programada. Por motivos de calidad de la información para la reunion de cierre de mes.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "5",
+          "elemento": "Cierre / congelamiento del periodo",
+          "frecuencia": "Mensual, ligado al cierre de facturacion del mes.",
+          "mecanismo": "Manual",
+          "detalle": "No se encontro ningun mecanismo tecnico de congelamiento/sellado en lo revisado -el cierre es un acuerdo de proceso (fin de mes / primeros dias del siguiente), no un control automatico verificado en el codigo.",
+          "responsable": "Process Engineer / Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "No definido",
+          "notas": "Deberia aprobar los valores de facturación"
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Process Engineer",
+          "notas": "Deberia llevar a cabo el proceso"
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "Sostiene el pipeline y los scripts de monitoreo de calidad (ver registro de politicas)."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "Nunca debe faltar (PK/PKV2, Id_cliente, Area, Facturacion); la PK (PKV2) nunca debe repetirse en MTABS ni NMTABS",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "Script de calidad",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "163 filas (1.2%) con ID CLIENTE nulo. ¿Limpiar data del pasado?"
+        },
+        {
+          "num": "2",
+          "categoria": "Calidad / Validacion",
+          "regla": "Solo se puede cobrar si existe en Hoursheet y tiene horas.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No existe Script de verificación para esta politica"
+        },
+        {
+          "num": "3",
+          "categoria": "Calidad / Validacion",
+          "regla": "Agreement deben incluir: OMD, PM, Servicios.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "Script de calidad",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Verificado el 2026-09-02: \n824 de 13,821 filas (6.0%) tienen AGREEMENT vacio. ¿Limpiar data del pasado?"
+        },
+        {
+          "num": "4",
+          "categoria": "Calidad / Validacion",
+          "regla": "Clientes deben tener location correctos.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "cumplimiento": {
+            "codigo": "pendiente",
+            "texto": "Sin verificar"
+          },
+          "observaciones": "No se identifico un campo de 'location' en MTABS_DSET para verificar esta regla -PENDIENTE aclarar"
+        },
+        {
+          "num": "5",
+          "categoria": "Calidad / Validacion",
+          "regla": "Uso correcto de tipos de horas (Normal - Changes - Offset).",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "6",
+          "categoria": "Ingesta de datos",
+          "regla": "Los NO facturados van en la seccion del MTABS llamada \"NO FACTURACION\".",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "No se verifica",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "7",
+          "categoria": "Ingesta de datos",
+          "regla": "Si existen usuarios que cambian de area debe ser registrado en la lista de excel: Cambio_Area_Usuarios.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Se registra en excel 'cambio area usuarios' que habita en Fabric en FILES"
+        },
+        {
+          "num": "8",
+          "categoria": "Comunicacion",
+          "regla": "Provisional: Lista de exclusivos de FFKR debe ser enviada.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "La regla solo se utilizó inicialmente"
+        },
+        {
+          "num": "9",
+          "categoria": "Cierre / Congelamiento",
+          "regla": "A cierre de mes, todas las horas sin falta.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Regla de proceso; no se encontro un control tecnico que la haga cumplir. Es validada por los process engineer de cada area."
+        },
+        {
+          "num": "10",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "Sostener el pipeline (actualizaciones correctas de tablas bronze/silver/gold, funcionamiento de Gen2 o posibles ETL ).",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "11",
+          "categoria": "Calidad / Validacion",
+          "regla": "Sostener los scripts creados para monitoreo de errores y control de calidad en los datos.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Las alertas automaticas de Teams configuradas en el pipeline SI existen tecnicamente, pero llevan tiempo sin mantenimiento y el equipo ignora el mensaje cuando llega -es decir, el mecanismo automatico existe pero no esta funcionando como control real. El control que SI se usa en la practica es un script LOCAL (fuera de Fabric), manual, que genera un reporte de calidad en Excel -un mecanismo paralelo y distinto al automatico oficial. (2026-09-02)"
+        },
+        {
+          "num": "12",
+          "categoria": "Calidad / Validacion",
+          "regla": "Aunque los Process Engineer son quienes llenan la data, el Data Engineer realiza un segundo chequeo manual usando DAX para detectar si hizo falta agregar rows al NMTABS",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "13",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "El Process Engineer de cada area debe diligenciar la facturacion (MTABS/NMTABS) de su area de forma mensual. PENDIENTE POR DEFINIR la fecha limite exacta del mes -hoy solo se sabe que se llena a finales de mes y, sobre todo, en los primeros dias del mes siguiente, sin un corte formal documentado.",
+          "rol": "Process Engineer",
+          "persona": "- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "El corte/plazo exacto para considerar la data de facturacion 'diligenciada a tiempo' queda pendiente de definir con el Owner de negocio y los Process Engineer."
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "100% (3 de 3)",
+          "cumple": "100% (3 de 3)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "83% (5 de 6)",
+          "cumple": "58% (3.5 de 6)"
+        },
+        {
+          "categoria": "Comunicacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Cierre / Congelamiento",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "50% (1 de 2)",
+          "cumple": "75% (1.5 de 2)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "85% (11 de 13)",
+        "cumple": "77% (10 de 13)"
+      },
+      "historial": []
+    },
+    {
+      "id": "proyeccion-vs-recursos-cladding",
+      "nombre": "Proyección vs Recursos Cladding",
+      "orden": 10,
+      "veredicto": "en riesgo",
+      "metricas": {
+        "documentado": 1.0,
+        "cumplimiento": 0.9286,
+        "confiabilidad": 0.9286
+      },
+      "titulo": "Proyección vs Recursos Cladding",
+      "tablas": "SILVER.silver_recursos_cla, SILVER.silver_facturacion_cla (no existe tabla GOLD para este proceso hoy)",
+      "veredicto_ficha": "en riesgo",
+      "preguntas": "¿Cuanto recurso (costo de personas) se tiene proyectado frente a cuanto se ha facturado realmente, por proyecto, para el area de Cladding?",
+      "decision": "Permite al area de Cladding decidir, semana a semana, si los recursos asignados a cada proyecto estan alineados con lo facturado, y ajustar personal o prioridades antes de que un problema de rentabilidad crezca.",
+      "definicion": "Proyeccion vs Recursos Cladding es una tabla que se 'quema' (recalcula y reemplaza) semana a semana, actualmente siendo exclusivamente para el area de Cladding, con el fin de comparar, por proyecto, cuanto RECURSO (costo de personas asignadas) se tiene proyectado frente a cuanta FACTURACION real se ha generado ese mes -de cara a la reunion semanal de los martes del area.\n\nA diferencia de Capacidad Instalada (un indicador mensual), aqui el mismo mes se recalcula y se vuelve a guardar cada semana (campo SEMANA, 1 a 4/5 dentro del mes), para poder ver la evolucion de un proyecto especifico semana a semana dentro del mismo mes -ej. como cambio el proyecto 'CONCORDE' entre la semana 1 y la semana 2 de agosto-.\n\nEl calculo de RECURSOS y de agrupacion de PROYECTO replica, celda por celda dentro de un notebook de Fabric, la logica que hoy vive como medidas/columnas DAX dentro del modelo semantico de Power BI 'PROYECCIÓN DE RECURSOS CLA V2' -no es un calculo nuevo, es una traduccion del calculo existente del BI a Spark SQL.\n\nSegun la 'Política y metodología de actualización del BI Proyección de Recursos CLA' (PDF compartido por el encargado del proceso, 2026-09-16): el objetivo formal del BI es comparar, semana a semana, Venta proyectada <-> Capacidad instalada asignada, analizable por ODM, proyecto y cliente. El BI es una herramienta de SEGUIMIENTO, no un sustituto de la informacion operativa de la linea -su confiabilidad depende directamente de que las tablas fuente esten actualizadas y correctamente diligenciadas.",
+      "formula": "PROYECTO (replica Dim_Proyecto[PROYECTOS_UNICOS]): agrupa variantes del mismo proyecto (ej. 'KOVACH-CON', 'STACK 069') segun una tabla de mapeo -Dim_Proyecto- que el notebook NO calcula por su cuenta: la LEE EN VIVO del modelo semantico de Power BI 'PROYECCIÓN DE RECURSOS CLA' via Semantic Link (libreria sempy.fabric), para no tener una copia de la regla desactualizada si alguien la edita en el BI. Si un proyecto aun no existe en esa tabla del BI, queda 'sin agrupar' bajo su propio nombre crudo.\n\nRECURSOS (replica Recursos[Total Recurso], por persona y dia, sumado por proyecto):\n- Horasdia: horas laborales del dia segun dia de semana, CON excepciones manuales de festivos especificas y un cambio de regla de horario desde 2026-07-14 (antes: Lun-Jue=9h/Vie=8h; desde esa fecha: Lun-Jue=9h/Vie=6h) -reglas HARDCODEADAS, iguales a las del BI.\n- Curva: la curva de aprendizaje de Tablacurvas, con una excepcion: si la curva viene en 100, se usa 85 en su lugar (igual que en el BI).\n- Valor = (Curva/100) * TablaRate * Horasdia * FACT.\n- ValorExc = (TablaExc / HorasLaboralesMes) * Horasdia * FACT, si la persona tiene tarifa exclusiva (TablaExc); si no, 0. HorasLaboralesMes es una tabla fija por mes, HARDCODEADA para 2026 (igual que Calendario[Horas Laborales Mes] en el BI).\n- TotalRecurso = SI Servicio='Dedicated Service' O ValorExc>0 -> Valor+ValorExc; SI NO -> (Valor+ValorExc)*1.2.\n\nFACTURACION (replica TablaFacturacion[FACTURACIÓN] sumado por proyecto y ESTADO): suma directa del mes actual, sin transformacion adicional.\n\nSnapshot semanal: el notebook primero BORRA las filas existentes de ese MES+SEMANA especifico y luego INSERTA el recalculo -preserva intacto el historico de semanas anteriores, no las vuelve a tocar.",
+      "donde_vive": "Fabric (workspace '4G Architecture'), leyendo directamente el codigo (2026-09-09):",
+      "consumidores": "Se visualiza en 'PROYECCIÓN DE RECURSOS CLA v2' (Power BI, workspace '4G Architecture') - Uso especifico confirmado: previo a la reunion semanal de los martes del area de Cladding.",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Excel 'CLA - Proyección' (hojas Recursos, Tablacurvas, AGARZON, DCABRERA, RPAEZ)",
+          "ubicacion": "[enlace interno] COORDINATION/05. Bases de datos Cladding/CLA - Proyección.xlsx",
+          "formato": "Excel (.xlsx), varias hojas/tablas dentro del mismo archivo",
+          "responsable": "Process Engineer - Leidy Sanchez",
+          "diligencia": "Equipo Cladding",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la fuente (Excel CLA - Proyección)",
+          "frecuencia": "Semanal/Diario",
+          "mecanismo": "Manual",
+          "detalle": "Segun la 'Política y metodología de actualización del BI Proyección de Recursos CLA' (PDF compartido por el encargado del proceso, 2026-09-16): la informacion debe estar actualizada y validada ANTES de las 3:40pm del martes (inicio de la reunion de seguimiento) -incluye proyeccion de facturacion, asignacion de recursos, nombres de proyectos, fechas de asignacion de recursos, y valores para el calculo de capacidad instalada. El cierre/congelamiento de la semana ocurre despues de la reunion, aprox. 6:30pm (coincide con el Schedule del pipeline, martes 18:30, ya confirmado en Fabric).",
+          "responsable": "Equipo Cladding",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del pipeline (Dataflow -> Snapshot -> Refresh del modelo semantico)",
+          "frecuencia": "Semanal, todos los martes a las 18:30 (hora Colombia) -antes de la reunion del area. \nSin embargo pueden ocurrir ejecuciones manuales previas a la reunión del area, bajo criterio del ingeniero de procesos",
+          "mecanismo": "Mixto (automatico con pasos manuales)",
+          "detalle": "CONFIRMADO en Fabric: Schedule semanal, martes 18:30 - Tambien permite ejecuciones manuales",
+          "responsable": "Process Engineer - Leidy Sanchez",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Pendiente Monitorear consumo de capacidad de Fabric."
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de scripts de calidad / monitoreo",
+          "frecuencia": "PENDIENTE DE LEVANTAR.",
+          "mecanismo": "Sin levantar",
+          "detalle": "No se encontraron celdas de validacion automatica embebidas en este notebook, ni tampoco scripts de validacion ejecutandose adicionalmente.",
+          "responsable": "PENDIENTE",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          },
+          "observaciones": "Pendiente creación de scripts de calidad"
+        },
+        {
+          "num": "4",
+          "elemento": "Actualizacion / refresh del dashboard o reporte BI",
+          "frecuencia": "Semanal, encadenado al pipeline (paso 'Semantic model refresh1').",
+          "mecanismo": "Automatico",
+          "detalle": "Encadenado como ultimo paso del pipeline.",
+          "responsable": "Process Engineer / Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "5",
+          "elemento": "Cierre / congelamiento del periodo (semana)",
+          "frecuencia": "Semanal -cada semana se congela con el DELETE+INSERT del propio notebook.",
+          "mecanismo": "Automatico",
+          "detalle": "CONFIRMADO en el codigo: antes de insertar, el notebook borra unicamente las filas del MES+SEMANA que esta procesando, preservando intacto el historico de semanas anteriores. Mecanismo tecnico solido 100% funcional actualmente.",
+          "responsable": "Process Engineer / Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "Nestor Barbosa - Lider de area",
+          "notas": "Deberia aprobar la logica replicada del BI y responder por la exactitud del dato ante el area de Cladding."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Leidy Sanchez - Process Engineer",
+          "notas": "Deberia velar por el diligenciamiento correcto del Excel fuente. ACLARACION (fuente: 'Política y metodología de actualización del BI Proyección de Recursos CLA' (PDF compartido por el encargado del proceso, 2026-09-16)): la responsabilidad de mantener actualizada la informacion fuente es de TODOS los ODM y PM de la linea (cada uno sobre sus propios proyectos y recursos), no solo de Leidy Sanchez -ella es quien diligencia/consolida el archivo, pero el dato correcto depende de cada ODM/PM."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Camilo Lyons - Data Engineer",
+          "notas": "Sostiene el pipeline y el notebook; interviene manualmente cuando el schedule falla."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "El archivo fuente 'CLA - Proyección.xlsx' debe mantener la estructura de hojas y columnas esperada (Recursos, Tablacurvas, AGARZON, DCABRERA, RPAEZ) para que el Dataflow no falle.",
+          "rol": "Leidy Sanchez - Process Engineer",
+          "persona": "Leidy Sanchez - Process Engineer",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "2",
+          "categoria": "Ingesta de datos",
+          "regla": "El modelo semantico de Power BI del que el notebook lee Dim_Proyecto en vivo (via Semantic Link) debe estar disponible y accesible en el momento de cada ejecucion.",
+          "rol": "Leidy Sanchez - Process Engineer",
+          "persona": "Leidy Sanchez - Process Engineer",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "3",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "El pipeline debe ejecutarse exitosamente cada martes via el Schedule automatico de Fabric, sin necesitar intervencion manual.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Script de calidad (verificado con logs de Fabric para esta auditoria)",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          }
+        },
+        {
+          "num": "4",
+          "categoria": "Continuidad operativa",
+          "regla": "Las tablas de horas laborales por mes y las excepciones de festivos, hardcodeadas para el año 2026 tanto en el BI como en este notebook, deben actualizarse a mano cada año en AMBOS lugares.",
+          "rol": "Leidy Sanchez - Process Engineer",
+          "persona": "Leidy Sanchez - Process Engineer",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "5",
+          "categoria": "Calidad / Validacion",
+          "regla": "El nombre del proyecto en la columna \"Proyecto Recurso\" (tabla de recursos) debe corresponder EXACTAMENTE al nombre del proyecto en la tabla de proyeccion de facturacion.",
+          "rol": "ODM / PM de la linea",
+          "persona": "Ver Fuentes de datos de entrada",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "6",
+          "categoria": "Aprobacion de cambios",
+          "regla": "Las correcciones de ODM/cliente mediante reglas DAX en el modelo deben limitarse a casos excepcionales (ej. un recurso prestado temporalmente a un proyecto sin registro en la tabla de facturacion) -no deben usarse como sustituto de una correcta actualizacion de las tablas fuente.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "7",
+          "categoria": "Comunicacion",
+          "regla": "Los resultados del BI deben revisarse en la reunion de seguimiento semanal del area (martes, iniciando 3:40pm, con corte de informacion previo a esa hora).",
+          "rol": "Process Engineer / ODM / PM",
+          "persona": "Equipo Cladding",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "100% (2 de 2)",
+          "cumple": "100% (2 de 2)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "100% (1 de 1)",
+          "cumple": "50% (0.5 de 1)"
+        },
+        {
+          "categoria": "Continuidad operativa",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Comunicacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "100% (7 de 7)",
+        "cumple": "93% (6.5 de 7)"
+      },
+      "historial": []
+    },
+    {
+      "id": "bases-bono-comercial",
+      "nombre": "Bases Bono comercial",
+      "orden": 11,
+      "veredicto": "solido",
+      "metricas": {
+        "documentado": 1.0,
+        "cumplimiento": 1.0,
+        "confiabilidad": 1.0
+      },
+      "titulo": "Bases Bono Comercial",
+      "tablas": "Tabla: SILVER.silver_base_v3_con_areas (no existe tabla GOLD para este proceso hoy)    |    Estado de formalizacion: Candidato",
+      "veredicto_ficha": "solido",
+      "preguntas": "¿Cual es el valor base historico de facturacion de cada cliente, usado para distinguir cuanto de la facturacion actual es crecimiento (Lift) frente a lo ya esperado (Base)?",
+      "decision": null,
+      "definicion": "Bases Bono Comercial calcula, para cada cliente, un valor 'BASE' de facturacion -un promedio historico de referencia- que se usa para separar la facturacion actual en dos partes: lo que corresponde al nivel ya esperado (Base) y lo que corresponde a crecimiento por encima de ese nivel (Lift). Esta separacion es la que, en teoria, alimenta el calculo del bono comercial.",
+      "formula": "N/A -no es una formula de negocio simple, es un promedio movil de 3 meses con dos reglas segun la antiguedad del cliente-.\n\nPara cada cliente y mes (Sorter), se calcula BASE asi:\n\n- Si TEMPO+12 > 25 (clientes que pasaron a GWP en 2026): BASE = promedio de la facturacion real de los 3 meses inmediatamente anteriores al aniversario del cliente (Sorter = TEMPO+11, TEMPO+10, TEMPO+9).\n- Si TEMPO+12 <= 25 (clientes que pasaron a GWP antes de 2026): BASE = promedio de la facturacion real en un periodo fijo de referencia (Sorter 22, 23 y 24 -Septiembre, Octubre, Noviembre del año anterior).\n\nAntes de este calculo, se excluyen las filas con TIPO_AGREEMENT = 'Exclusivity'.",
+      "donde_vive": "En Fabric (workspace '4G Architecture').\n\nBRONZE.MTABS_DSET (Facturacion)  -> (Notebook 'ETL - Bono comercial Copy', sin pipeline que lo invoque) -> SILVER.silver_base_v3_con_areas.",
+      "consumidores": "Al momento no existe ningun Power BI ni tabla Gold que consuma SILVER.silver_base_v3_con_areas.\nSus valores se suelen entregar cada mes a Santiago Salah, en un excel conectado directamente a la tabla silver",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "BRONZE.MTABS_DSET (Facturacion)",
+          "ubicacion": "Mismas fuentes ya documentadas y gobernadas en los Data Products 'Facturacion'  -ver esas hojas para el detalle completo de origen, responsables y frecuencia de cada una.",
+          "formato": "Excel (.xlsx) compartido vía SharePoint/OneDrive, editado por multiples personas a la vez.",
+          "responsable": "Responsables del llenado por area:\n- ARQ: Vanessa Del Valle y Dilan Polo\n- CLA: Santiago Salah y Leidy Sanchez\n- ENG: Santiago Salah\n- GLA: Santiago Salah\n- CMS: Juan D. Rodriguez",
+          "diligencia": "Cada Process Engineer llena la informacion de su propia area (ver nombres exactos en la columna 'Responsable de la fuente').",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "No es una fuente nueva -es una reutilizacion de datos que ya existen y ya se auditaron en otras hojas de este mismo archivo."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento de la(s) fuente(s) de datos (ver Facturacion)",
+          "frecuencia": "Ver hojas 'Facturacion' y 'Presupuesto inicial y recast'.",
+          "mecanismo": "Manual",
+          "detalle": "Se llena a finales de mes y, sobre todo, en los primeros dias del mes siguiente. No hay una fecha/hora limite exacta documentada.",
+          "responsable": "Ver nombres exactos por area en Fuentes de datos de entrada (ver facturación).",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "2",
+          "elemento": "Ejecucion del calculo del vector BASE",
+          "frecuencia": "Mensual. Según sea requerido para calculo del bono comercial",
+          "mecanismo": "Manual",
+          "detalle": "Mensual. Según sea requerido para calculo del bono comercial",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "3",
+          "elemento": "Ejecucion de scripts de calidad / monitoreo",
+          "frecuencia": "PENDIENTE DE LEVANTAR.",
+          "mecanismo": "Sin levantar",
+          "detalle": "No se encontraron celdas de validacion automatica embebidas en este notebook -a diferencia de otros Data Products de esta ficha.",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "no",
+            "texto": "Falta"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "PENDIENTE",
+          "notas": "Deberia aprobar la metodologia de calculo del BASE, dado que impacta directamente el bono comercial."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Santiago Salah",
+          "notas": "Deberia confirmar el resultado del calculo cada mes."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Data Engineer",
+          "notas": "Corre el notebook manualmente; no tiene un backup asignado si no esta disponible."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "Debe existir un unico mecanismo de ingesta claro y documentado que calcule el vector BASE.",
+          "rol": "Data Engineer",
+          "persona": "Camilo Lyons",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Existe notebook ETL. Tener presente que no incluye exclusivity"
+        },
+        {
+          "num": "2",
+          "categoria": "Calidad / Validacion",
+          "regla": "El valor BASE calculado no debe tener nulos ni valores negativos.",
+          "rol": "PENDIENTE",
+          "persona": "PENDIENTE",
+          "mecanismo": "Script de calidad (verificado con SQL para esta auditoria)",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          },
+          "observaciones": "Verificado 2026-09-14: 0 nulos y 0 negativos sobre las 84 filas de SILVER.silver_base_v3_con_areas."
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "100% (2 de 2)",
+        "cumple": "100% (2 de 2)"
+      },
+      "historial": []
+    },
+    {
+      "id": "presupuesto-2027",
+      "nombre": "Presupuesto 2027",
+      "orden": 12,
+      "veredicto": "en riesgo",
+      "metricas": {
+        "documentado": 0.7778,
+        "cumplimiento": 0.8125,
+        "confiabilidad": 0.6319
+      },
+      "titulo": "Presupuesto 2027",
+      "tablas": "GOLD.gold_ppto_2027 (Lakehouse, workspace '4G Architecture')",
+      "veredicto_ficha": "en riesgo",
+      "preguntas": "¿Cuál es el presupuesto comercial 2027 por cliente, área, vector (BASE/LIFT/NBD) y mes, y quién (OM/BDEVELOPER) responde por cada cifra?",
+      "decision": "Línea base para comparar presupuesto vs. ejecución real de 2027 (cumplimiento por cliente, área, vector y BDEVELOPER) y ajustar metas en el recast.",
+      "definicion": "Presupuesto 2027 es el valor mensual que el área comercial presupuesta por cliente, área de negocio (Architecture, Cladding, Glazing, ENG, CMS, BOS, TECH) y vector (BASE, LIFT, NBD), con su OM y BDEVELOPER responsables. Se diligencia en un único Excel, 'Presupuesto - 2027 1', con una hoja principal por área. El recast futuro se manejara en un nuevo archivo, 'Presupuesto - 2027 2'.",
+      "formula": "EXTRAIDO DE LA HOJA 'INSTRUCCIONES' DEL PROPIO EXCEL:\n\nBASE (clientes ya 'growth'): se calcula SOLA -promedio de lo facturado en junio, julio y agosto de 2026 según MTABS, por área (meses sin facturar cuentan como 0), igual en los 12 meses de 2027. Parámetros en la hoja INSTRUCCIONES (SORTER 30 a 32). No se escribe encima.\n\nLIFT: se diligencia a mano para clientes ya 'growth'.\n\nClientes que pasan de NBD a growth en 2027: 3 filas (NBD, BASE, LIFT). NBD hasta su último mes como nuevo; BASE y LIFT desde su primer mes como growth. Los meses que no aplican quedan en gris (bloqueados).\n\nClientes nuevos nuevos: NEW 1, NEW 2, … (solo NBD).\n\nClientes BIM (CMS): seguirían 18 meses como NBD en vez de 12 -regla PENDIENTE de aprobación.\n\nOne Pager y tablas de resumen: automáticos, calculados solo con las 7 hojas principales (pestaña roja).",
+      "donde_vive": "1) Excel 'Presupuesto - 2027 1.xlsx' en OneDrive.\n2) Lakehouse tabla GOLD.gold_ppto_2027.",
+      "consumidores": "Power BI 'Rentabilidades - Persona', usada en las hojas comerciales. También el One Pager del propio Excel.",
+      "fuentes": [
+        {
+          "num": "1",
+          "nombre": "Excel 'Presupuesto - 2027 1.xlsx' (hojas principales de pestaña roja: ARCH, CLA, GLA, CMS, ENG, BOS, TECH)",
+          "ubicacion": "OneDrive: Única fuente válida. [enlace interno]",
+          "formato": "Excel (.xlsx)",
+          "responsable": "Equipo Comercial",
+          "diligencia": "Equipo Comercial: un responsable por hoja de área (nombres PENDIENTES).",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "observaciones": "Recast 2027: se compartirá más adelante un archivo nuevo, 'Presupuesto - 2027 2'."
+        }
+      ],
+      "frecuencias": [
+        {
+          "num": "1",
+          "elemento": "Diligenciamiento del Excel por el equipo comercial",
+          "frecuencia": "Única vez; los ajustes de mitad de año van en el recast (archivo nuevo 'Presupuesto - 2027 2').",
+          "mecanismo": "Manual",
+          "detalle": "Se llena la tabla PRESUPUESTO de cada hoja principal. Resúmenes nuevos o cambios de reglas se comunican antes por correo al equipo de datos (ver Registro de políticas).",
+          "responsable": "Equipo Comercial",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        },
+        {
+          "num": "4",
+          "elemento": "Actualizacion / refresh del dashboard o reporte BI",
+          "mecanismo": "Manual",
+          "detalle": "Refresh del modelo 'Rentabilidades - Persona' en Power BI",
+          "responsable": "Data Engineer",
+          "estado": {
+            "codigo": "ok",
+            "texto": "Completo"
+          }
+        }
+      ],
+      "roles": [
+        {
+          "rol": "Owner de negocio",
+          "asignado": "Laura Gutierrez",
+          "notas": "Aprueba el presupuesto 2027, los cambios de reglas y el recast antes de su publicación."
+        },
+        {
+          "rol": "Data Steward",
+          "asignado": "Gerencia Comercial",
+          "notas": "Vela por que cada hoja de área tenga un responsable de llenado y por el cumplimiento del registro de políticas (cliente, vector, BDEVELOPER, montos)."
+        },
+        {
+          "rol": "Technical Owner",
+          "asignado": "Camilo Lyons - Data Engineer",
+          "notas": "Realiza los cambios autorizados al archivo de Excel y las modificaciones de estructura; mantiene el notebook 01_carga_presupuesto_2027 (GOLD.gold_ppto_2027) y su quality report."
+        }
+      ],
+      "politicas": [
+        {
+          "num": "1",
+          "categoria": "Ingesta de datos",
+          "regla": "Archivo único: la única fuente válida es 'Presupuesto - 2027 1'. Cualquier copia o versión con otro nombre no es válida; la información oficial y la de Power BI salen solo de este archivo.",
+          "rol": "Equipo Comercial / Data Engineer",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "2",
+          "categoria": "Actualizacion / Frecuencia",
+          "regla": "Recast: el ajuste de mitad de año se hará en un archivo nuevo, 'Presupuesto - 2027 2'. Hasta que se comparta, el único válido es 'Presupuesto - 2027 1'.",
+          "rol": "Data Engineer",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "na",
+            "texto": "N/A"
+          }
+        },
+        {
+          "num": "3",
+          "categoria": "Calculo / Formula",
+          "regla": "Solo cuentan las 7 hojas de pestaña roja (ARCH, CLA, GLA, CMS, ENG, BOS, TECH). El One Pager y los resúmenes se calculan solo con ellas; las demás hojas no cuentan.",
+          "rol": "Equipo Comercial",
+          "persona": "Automatico",
+          "mecanismo": "Automatico",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "ARCH-STUDIO (pestaña rojo claro) es un detalle ya totalizado en ARCH; la carga a GOLD también la ignora."
+        },
+        {
+          "num": "5",
+          "categoria": "Calidad / Validacion",
+          "regla": "En CLIENTE va el nombre del cliente (de la lista), nunca el del BDEVELOPER. Un cliente nuevo nuevo se escribe NEW 1, NEW 2… en las filas NEW.",
+          "rol": "Equipo Comercial",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Se han encontrado filas con el nombre del BDEVELOPER en la columna CLIENTE. En area ARCH"
+        },
+        {
+          "num": "6",
+          "categoria": "Calidad / Validacion",
+          "regla": "OM, BDEVELOPER y VECTOR se eligen de la lista desplegable. VECTOR solo puede ser BASE, LIFT o NBD.",
+          "rol": "Equipo Comercial",
+          "mecanismo": "Automatico",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "7",
+          "categoria": "Calculo / Formula",
+          "regla": "Clientes BIM (CMS): seguirían 18 meses como NBD en vez de 12 antes de pasar a GWP. Regla pendiente de aprobación; mientras tanto no se cambia su vector.",
+          "rol": "Owner de negocio / Equipo Comercial",
+          "mecanismo": "Sin levantar",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "parcial",
+            "texto": "Cumplimiento parcial (alguna area no cumple o cumple distinto)"
+          },
+          "observaciones": "Hoy hay 8 clientes marcados BIM en CMS, todos con vector NBD."
+        },
+        {
+          "num": "8",
+          "categoria": "Calidad / Validacion",
+          "regla": "Montos: números enteros sin decimales (ej. 2000000), sin texto, símbolos, abreviaturas ni negativos. Mes sin presupuesto = 0.",
+          "rol": "Equipo Comercial",
+          "mecanismo": "Automatico",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "9",
+          "categoria": "Calculo / Formula",
+          "regla": "Las celdas grises no se llenan: NBD hasta el último mes como nuevo; BASE y LIFT desde el primer mes como growth. La BASE se calcula sola y no se sobrescribe.",
+          "rol": "Equipo Comercial",
+          "mecanismo": "Automatico",
+          "definida": {
+            "codigo": "ok",
+            "texto": "Completo"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        },
+        {
+          "num": "10",
+          "categoria": "Aprobacion de cambios",
+          "regla": "Las tablas de presupuesto no se modifican: solo se llenan datos y se insertan filas de clientes. Gráficas o resúmenes nuevos y cambios de reglas se comunican antes por correo al equipo de datos y se aplican solo con su confirmación.",
+          "rol": "Equipo Comercial / Data Engineer",
+          "mecanismo": "Manual",
+          "definida": {
+            "codigo": "parcial",
+            "texto": "Parcial"
+          },
+          "cumplimiento": {
+            "codigo": "ok",
+            "texto": "Todas las areas cumplen"
+          }
+        }
+      ],
+      "resumen_categorias": [
+        {
+          "categoria": "Ingesta de datos",
+          "definida": "100% (1 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Aprobacion de cambios",
+          "definida": "0% (0 de 1)",
+          "cumple": "100% (1 de 1)"
+        },
+        {
+          "categoria": "Calidad / Validacion",
+          "definida": "100% (3 de 3)",
+          "cumple": "83% (2.5 de 3)"
+        },
+        {
+          "categoria": "Calculo / Formula",
+          "definida": "67% (2 de 3)",
+          "cumple": "67% (2 de 3)"
+        },
+        {
+          "categoria": "Actualizacion / Frecuencia",
+          "definida": "100% (1 de 1)",
+          "cumple": "0% (0 de 1)"
+        }
+      ],
+      "resumen_total": {
+        "definida": "78% (7 de 9)",
+        "cumple": "81% (6.5 de 8)"
+      },
+      "historial": [
+        {
+          "fecha": "2026-12-15",
+          "cambio": "Creacion de esta ficha (Data Product 'Presupuesto 2027').",
+          "solicitado": "Camilo Lyons"
+        }
+      ]
+    }
+  ]
+}
