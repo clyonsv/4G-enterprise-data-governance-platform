@@ -1122,6 +1122,8 @@ main,
 }
 .particle{
 
+    /* burbujas mas transparentes para que no tapen el contenido */
+
     position:fixed;
 
     bottom:-20px;
@@ -1129,10 +1131,10 @@ main,
     border-radius:50%;
 
     background:
-        rgba(197,15,31,0.35);
+        rgba(197,15,31,0.15);
 
     box-shadow:
-        0 0 12px rgba(197,15,31,0.45);
+        0 0 10px rgba(197,15,31,0.18);
 
     pointer-events:none;
 
