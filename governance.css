@@ -3,12 +3,33 @@
 /* El modo claro esta al final del archivo.  */
 /* ========================================= */
 
+/* Titulo a la izquierda y pestanas centradas en el ancho de la seccion */
 .gov-header{
-    display:flex;
-    align-items:flex-end;
-    justify-content:space-between;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:end;
     gap:20px;
-    flex-wrap:wrap;
+}
+
+.gov-header > div:first-child{
+    grid-column:1;
+}
+
+.gov-header .gov-tabs{
+    grid-column:2;
+    justify-self:center;
+}
+
+@media(max-width:900px){
+
+    .gov-header{
+        grid-template-columns:1fr;
+    }
+
+    .gov-header .gov-tabs{
+        grid-column:1;
+        justify-self:center;
+    }
 }
 
 .gov-tabs{

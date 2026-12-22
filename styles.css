@@ -3377,6 +3377,33 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
     margin-bottom:20px;
 }
 
+/* Boton unico de la portada: abre la Fabric App (ver scripts.js, OPEN PLATFORM) */
+.hero-buttons .hero-cta{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    padding:20px 36px;
+    border-radius:16px;
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:0.2px;
+}
+
+.hero-cta-arrow{
+    font-size:20px;
+    line-height:1;
+}
+
+@media(max-width:600px){
+
+    .hero-buttons .hero-cta{
+        width:100%;
+        justify-content:center;
+        padding:18px 22px;
+        font-size:15.5px;
+    }
+}
+
 .section h2{
     font-size:48px;
     margin:8px 0 0;

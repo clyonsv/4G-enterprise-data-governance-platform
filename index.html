@@ -28,7 +28,7 @@
       </div>
       <div class="sidebar-menu">
         <a href="#documents" class="sidebar-item"><span class="sidebar-icon">◈</span><span> Documents </span></a>
-        <a href="#areas" class="sidebar-item"><span class="sidebar-icon">◎</span><span> Dashboards </span></a>
+        <!-- OCULTO (seccion Executive Dashboards): <a href="#areas" class="sidebar-item"><span class="sidebar-icon">◎</span><span> Dashboards </span></a> -->
         <a href="#governance" class="sidebar-item active"><span class="sidebar-icon">◉</span><span> Governance </span></a>
       </div>
     </div>
@@ -48,8 +48,8 @@
         </h1>
         <p>Centralized access to Power BI analytics, data governance policies, documentation and strategic business intelligence.</p>
         <div class="hero-buttons">
-          <button class="btn-primary">Open Platform</button>
-          <button class="btn-secondary" type="button" onclick="document.getElementById('areas').scrollIntoView({ behavior: 'smooth' });">Explore Dashboards</button>
+          <button class="btn-primary hero-cta" type="button" title="Abre la plataforma (Fabric App) en una pestaña nueva">Open Platform · Explore Dashboards <span class="hero-cta-arrow" aria-hidden="true">&#8599;</span></button>
+          <!-- OCULTO (seccion Executive Dashboards): <button class="btn-secondary" type="button" onclick="document.getElementById('areas').scrollIntoView({ behavior: 'smooth' });">Explore Dashboards</button> -->
         </div>
       </div>
       <!-- HERO RIGHT -->
@@ -112,7 +112,11 @@
         <!-- Paneles por área generados desde data.json -->
       </div>
     </section>
-    <!-- AREAS -->
+    <!-- AREAS (Executive Dashboards): OCULTA por ahora.
+         Todo lo que esta dentro de <template> no se muestra ni se ejecuta.
+         Para volver a mostrarla: borra las lineas <template ...> y </template>,
+         y quita los comentarios "OCULTO" del menu lateral y del boton Explore Dashboards. -->
+    <template id="seccion-dashboards-oculta">
     <section id="areas" class="section">
       <div class="section-header">
         <span class="section-tag"> ANALYTICS </span>
@@ -131,6 +135,7 @@
       </div>
       <div class="dashboard-grid" id="bisGrid" style="display:none;"></div>
     </section>
+    </template>
     <!-- GOVERNANCE: politicas (policies.json) y data products (data-products.json) -->
     <section id="governance" class="section">
       <div class="section-header gov-header">
