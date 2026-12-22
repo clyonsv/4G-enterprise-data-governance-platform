@@ -3361,19 +3361,20 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
 /* Con 46px a la izquierda y 56px a la derecha, el contenido queda  */
 /* a 56px del sidebar y a 56px del borde: centrado en el espacio.   */
 .section{
-    padding:56px 56px 56px 46px;
+    padding:40px 56px 40px 46px;
 }
 
 @media(min-width:1101px){
 
+    /* La portada ya no ocupa toda la pantalla: se ajusta a su contenido. */
     .hero{
-        padding-left:46px;
-        padding-right:56px;
+        min-height:0;
+        padding:64px 56px 40px 46px;
     }
 }
 
 .section-header{
-    margin-bottom:28px;
+    margin-bottom:20px;
 }
 
 .section h2{
