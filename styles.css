@@ -3360,13 +3360,14 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
 /* ========================================= */
 
 /* Sin menu lateral: el contenido queda centrado, con el mismo margen a  */
-/* cada lado y un ancho maximo de 1240px en pantallas grandes.          */
+/* cada lado: 7% del ancho de la pantalla (minimo 56px). Sin ancho fijo, */
+/* para que se vea igual con cualquier pantalla o zoom del navegador.    */
 .dg-page{
     padding-left:0;
 }
 
 .section{
-    padding:40px max(56px, calc((100% - 1240px) / 2));
+    padding:40px max(56px, 7%);
 }
 
 @media(min-width:1101px){
@@ -3374,7 +3375,7 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
     /* La portada ya no ocupa toda la pantalla: se ajusta a su contenido. */
     .hero{
         min-height:0;
-        padding:64px max(56px, calc((100% - 1240px) / 2)) 40px;
+        padding:64px max(56px, 7%) 40px;
     }
 }
 
