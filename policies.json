@@ -1,6 +1,6 @@
 {
     "temas": [
-        { "id": "presupuesto", "name": "Presupuesto", "color": "#0b5cad" },
+        { "id": "presupuesto", "name": "Presupuesto", "color": "#800000" },
         { "id": "personas-costos", "name": "Personas y costos", "color": "#7c3aed" }
     ],
     "politicas": [

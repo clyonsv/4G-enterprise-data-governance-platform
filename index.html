@@ -20,6 +20,10 @@
   <div class="bg-gradient"></div>
   <div class="bg-grid"></div>
   <div class="dg-page">
+    <!-- MENU LATERAL: OCULTO (la pagina solo tiene 2 secciones).
+         Para volver a mostrarlo: borra las lineas <template ...> y </template>
+         y en styles.css quita .dg-page{ padding-left:0; } del bloque PAGINA MAS COMPACTA. -->
+    <template id="menu-lateral-oculto">
     <!-- NAVBAR -->
     <div class="sidebar">
       <div class="sidebar-logo">
@@ -32,6 +36,7 @@
         <a href="#governance" class="sidebar-item active"><span class="sidebar-icon">◉</span><span> Governance </span></a>
       </div>
     </div>
+    </template>
     <!-- HERO -->
     <section class="hero">
       <div class="hero-background-lines"></div>

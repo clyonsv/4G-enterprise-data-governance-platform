@@ -20,7 +20,7 @@
     ],
     "document-areas": [
         { "id": "corporativo", "name": "Corporativo", "color": "#64748b" },
-        { "id": "architecture", "name": "Architecture", "color": "#1da1ff" },
+        { "id": "architecture", "name": "Architecture", "color": "#c50f1f" },
         { "id": "glazing", "name": "Glazing", "color": "#14b8a6" },
         { "id": "cladding", "name": "Cladding", "color": "#f59e0b" },
         { "id": "cms", "name": "CMS", "color": "#8b5cf6" },

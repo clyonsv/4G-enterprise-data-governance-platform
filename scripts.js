@@ -109,7 +109,7 @@ cards.forEach(card => {
 
                 circle at ${x}px ${y}px,
 
-                rgba(29,161,255,0.18),
+                rgba(197,15,31,0.18),
 
                 ${base}
 
@@ -147,7 +147,7 @@ window.addEventListener('scroll', () => {
             'rgba(5,10,20,0.92)';
 
         navbar.style.borderBottom =
-            '1px solid rgba(29,161,255,0.2)';
+            '1px solid rgba(197,15,31,0.2)';
     }
 
     else{
@@ -173,7 +173,7 @@ if(primaryButton){
     primaryButton.addEventListener('mouseenter', () => {
 
         primaryButton.style.boxShadow =
-            '0 0 40px rgba(29,161,255,0.5)';
+            '0 0 40px rgba(197,15,31,0.5)';
 
     });
 
@@ -432,7 +432,7 @@ dashboardCards.forEach(card => {
 
             0 20px 60px rgba(0,0,0,0.5),
 
-            0 0 40px rgba(29,161,255,0.35)
+            0 0 40px rgba(197,15,31,0.35)
 
         `;
 
