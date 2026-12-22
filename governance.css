@@ -527,7 +527,7 @@ body.gov-drawer-abierto{
     right:0;
     bottom:0;
     z-index:5001;
-    width:min(760px, 100vw);
+    width:min(900px, 100vw);
     display:flex;
     flex-direction:column;
     background:#0b1220;
