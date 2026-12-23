@@ -3959,12 +3959,13 @@ html[data-theme="light"] .docs-item:hover .docs-open{
 /* LOGO 4G (arriba a la izquierda)           */
 /* ========================================= */
 /* Imagen del logo oficial sin la palabra ARCHITECTURE: version a color  */
-/* en modo claro y blanca en modo oscuro. Alineado con el contenido.     */
+/* en modo claro y blanca en modo oscuro. En la esquina superior        */
+/* izquierda, con el mismo margen que el boton de modo a la derecha.    */
 
 .brand-4g{
     position:absolute;
-    top:18px;
-    left:max(56px, 7%);
+    top:20px;
+    left:30px;
     z-index:10;
     display:block;
     line-height:0;
@@ -3999,8 +4000,8 @@ html[data-theme="light"] .brand-4g-oscuro{
 @media(max-width:1100px){
 
     .brand-4g{
-        top:16px;
-        left:24px;
+        top:14px;
+        left:16px;
     }
 
     .brand-4g img{
