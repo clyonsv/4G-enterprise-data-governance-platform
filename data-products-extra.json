@@ -1,0 +1,75 @@
+{
+    "_info": "Contenido adicional de las fichas de data products que NO viene del Excel del inventario (data-products.json se regenera desde el Excel y este archivo no se toca). Cada clave es el id de un data product.",
+    "data-products": {
+        "capacidad-instalada": {
+            "formulas": {
+                "titulo": "CIR, CI Normal y CI Max",
+                "intro": [
+                    "Cada medida se calcula por día y por persona. Los casos se evalúan de arriba hacia abajo y se aplica el primero que se cumple.",
+                    "Fuente de datos: las hojas de recursos de cada línea.",
+                    "Estas fórmulas se estandarizaron puntualmente para 2026."
+                ],
+                "curva": {
+                    "titulo": "Curva de aprendizaje",
+                    "valores": [0, 15, 30, 50, 75, 85, 100]
+                },
+                "medidas": [
+                    {
+                        "nombre": "CIR",
+                        "variable": "CIR",
+                        "tono": "vino",
+                        "casos": [
+                            { "valor": "0", "si": "curva = 0" },
+                            { "valor": [{ "frac": ["VEXC", "dias_mes"] }, " × FACT"], "si": "VEXC > 0" },
+                            { "valor": "0", "si": "horas_lab_dia = 0" },
+                            { "valor": ["RATE × horas_lab_dia × ", { "frac": ["curva", "100"] }, " × (1 − ", { "frac": ["horas_ausencia_dia", "horas_lab_dia"] }, ") × FACT"], "otro": true }
+                        ],
+                        "nota": "**Considera:** la curva, las ausencias y el factor de dedicación."
+                    },
+                    {
+                        "nombre": "CI Normal",
+                        "variable": "CI Normal",
+                        "tono": "rojo",
+                        "casos": [
+                            { "valor": "0", "si": "curva = 0" },
+                            { "valor": [{ "frac": ["VEXC", "dias_mes"] }], "si": "VEXC > 0" },
+                            { "valor": "0", "si": "horas_lab_dia = 0" },
+                            { "valor": ["RATE × horas_lab_dia × ", { "frac": ["curva", "100"] }, " × FACT"], "si": "0 < curva < 100" },
+                            { "valor": ["RATE × horas_lab_dia × ", { "frac": ["curva", "100"] }, " × FACT × 0,85"], "si": "curva ≥ 100" }
+                        ],
+                        "nota": "**Considera:** la curva y el factor de dedicación. No descuenta ausencias. Con la curva completa (curva ≥ 100) multiplica por 0,85. Con VEXC no multiplica por FACT."
+                    },
+                    {
+                        "nombre": "CI Max",
+                        "variable": "CI Max",
+                        "tono": "gris",
+                        "casos": [
+                            { "valor": [{ "frac": ["VEXC", "dias_mes"] }, " × FACT"], "si": "VEXC > 0" },
+                            { "valor": "0", "si": "horas_lab_dia = 0" },
+                            { "valor": "RATE × horas_lab_dia × FACT", "otro": true }
+                        ],
+                        "nota": "**Considera:** solo la tarifa, las horas y el factor de dedicación. No usa la curva, así que con curva = 0 igual calcula; tampoco descuenta ausencias ni aplica el 0,85."
+                    }
+                ],
+                "novedades": {
+                    "titulo": "Novedades consideradas",
+                    "items": [
+                        { "texto": "Vacaciones" },
+                        { "texto": "Licencia" },
+                        { "texto": "Incapacidad" },
+                        { "texto": "Permisos" },
+                        { "texto": "Family day" },
+                        { "texto": "Training", "detalle": "cualquier texto que contenga \"training\"" }
+                    ],
+                    "codigos": [
+                        "AUSENCIAS/VACACIONES",
+                        "AUSENCIAS/INCAPACIDAD",
+                        "AUSENCIAS/LICENCIA",
+                        "AUSENCIAS/FREE DAY",
+                        "AUSENCIAS/PERMISOS"
+                    ]
+                }
+            }
+        }
+    }
+}

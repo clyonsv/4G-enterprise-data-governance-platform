@@ -4008,3 +4008,16 @@ html[data-theme="light"] .brand-4g-oscuro{
         height:36px;
     }
 }
+
+/* =========================================================
+   BURBUJAS DE FONDO: quedan detras de tarjetas, filtros y menus
+   ========================================================= */
+.particle{
+    z-index:0;
+    pointer-events:none;
+}
+.hero,
+.section{
+    position:relative;
+    z-index:1;
+}

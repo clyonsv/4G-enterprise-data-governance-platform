@@ -1,5 +1,5 @@
 // =========================================
-// CANDADO DE data.json, policies.json y data-products.json
+// CANDADO DE data.json, policies.json, data-products.json y data-products-extra.json
 // =========================================
 // Vercel corre este script antes de publicar (ver vercel.json).
 // Si data.json tiene un error, el script termina con error, Vercel
@@ -33,7 +33,7 @@ function terminar(){
         process.exit(1);
     }
 
-    console.log('Contenido OK (data.json, policies.json y data-products.json): se puede publicar.');
+    console.log('Contenido OK (data.json, policies.json, data-products.json y data-products-extra.json): se puede publicar.');
 }
 
 // 1. Que el archivo exista y sea JSON valido
@@ -317,6 +317,36 @@ if(polData){
             });
         });
         revisarIdsRepetidos(politicas, 'politicas');
+    }
+}
+
+// 9. Contenido adicional de las fichas (data-products-extra.json, si existe)
+const extraData = leerOpcional('data-products-extra.json');
+if(extraData){
+    const fichas = extraData['data-products'];
+    if(!fichas || typeof fichas !== 'object' || Array.isArray(fichas)){
+        errores.push('data-products-extra.json: falta el objeto "data-products" (cada clave es el id de un data product).');
+    } else {
+        const exprOk = e => esTexto(e) || (Array.isArray(e) && e.length > 0 && e.every(x => typeof x === 'string'
+            || (x && Array.isArray(x.frac) && x.frac.length === 2 && x.frac.every(esTexto))));
+        Object.keys(fichas).forEach(id => {
+            const donde = `data-products-extra.json, "${id}"`;
+            if(dpData && !idsDP[id]) errores.push(`${donde}: el data product "${id}" no existe en data-products.json (opciones: ${Object.keys(idsDP).join(', ')}).`);
+            const f = fichas[id] && fichas[id].formulas;
+            if(!f) return;
+            if(!Array.isArray(f.medidas) || !f.medidas.length){ errores.push(`${donde}: "formulas.medidas" debe ser una lista con al menos una medida.`); return; }
+            f.medidas.forEach((m, i) => {
+                const dm = `${donde}, medida #${i + 1}${m && m.nombre ? ` (${m.nombre})` : ''}`;
+                if(!m || !esTexto(m.nombre)) errores.push(`${dm}: falta "nombre".`);
+                if(!m || !Array.isArray(m.casos) || !m.casos.length){ errores.push(`${dm}: "casos" debe ser una lista.`); return; }
+                m.casos.forEach((c, k) => {
+                    if(!c || !exprOk(c.valor)) errores.push(`${dm}, caso #${k + 1}: "valor" debe ser un texto o una lista de textos y { "frac": [arriba, abajo] }.`);
+                    else if(!c.otro && !exprOk(c.si)) errores.push(`${dm}, caso #${k + 1}: falta "si" (la condicion) o "otro": true.`);
+                });
+            });
+            if(f.curva && !(Array.isArray(f.curva.valores) && f.curva.valores.every(v => typeof v === 'number' && v >= 0 && v <= 100)))
+                errores.push(`${donde}: "curva.valores" debe ser una lista de numeros entre 0 y 100.`);
+        });
     }
 }
 

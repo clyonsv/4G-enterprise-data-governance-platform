@@ -9,7 +9,7 @@
 (function(){
     'use strict';
 
-    const GOV = { temas:[], politicas:[], dps:[], defDP:null, generado:null };
+    const GOV = { temas:[], politicas:[], dps:[], defDP:null, generado:null, extra:{} };
     const st = { tab:'politicas', pq:'', ptema:'', dq:'', destado:'', dorden:'inventario' };
     let ultimoFoco = null;
 
@@ -420,6 +420,58 @@
         });
     }
 
+    // ---------- formulas (data-products-extra.json) ----------
+    // Una expresion es un texto o una lista de textos y fracciones { "frac": [numerador, denominador] }.
+
+    function htmlExpr(e){
+        if(e === undefined || e === null) return '';
+        if(Array.isArray(e)) return e.map(htmlExpr).join('');
+        if(typeof e === 'object' && Array.isArray(e.frac)){
+            return `<span class="gov-frac"><span>${htmlExpr(e.frac[0])}</span><span>${htmlExpr(e.frac[1])}</span></span>`;
+        }
+        return esc(e);
+    }
+
+    const LLAVE = '<svg viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true"><path d="M11 1 C5 1 6 12 6 26 C6 41 5 48 1 50 C5 52 6 59 6 74 C6 88 5 99 11 99" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
+
+    function htmlFormulas(f){
+        if(!f) return '';
+        const curva = f.curva && (f.curva.valores || []).length ? `
+            <div class="gov-fx-card gov-fx-curva">
+                <div class="gov-fx-name">${esc(f.curva.titulo || 'Curva de aprendizaje')}</div>
+                <div class="gov-curva">${f.curva.valores.map(v => `<div><i style="height:${Math.round(4 + Number(v) * 0.5)}px"></i><b>${esc(v)}</b></div>`).join('')}</div>
+            </div>` : '';
+        const medidas = (f.medidas || []).map(m => `
+            <div class="gov-fx-card gov-fx-${esc(m.tono || 'vino')}">
+                <div class="gov-fx-name">${esc(m.nombre)}</div>
+                <div class="gov-pw" role="math" aria-label="${esc(m.nombre)}">
+                    <span class="gov-pw-lhs">${esc(m.variable || m.nombre)} =</span>
+                    <span class="gov-pw-brace">${LLAVE}</span>
+                    <div class="gov-pw-cases">${(m.casos || []).map(c => `
+                        <div class="gov-pw-v">${htmlExpr(c.valor)}</div>
+                        <div class="gov-pw-c">${c.otro ? '<em>en otro caso</em>' : `<em>si</em> ${htmlExpr(c.si)}`}</div>`).join('')}
+                    </div>
+                </div>
+                ${m.nota ? `<p class="gov-fx-nota">${rich(m.nota)}</p>` : ''}
+            </div>`).join('');
+        const nov = f.novedades ? `
+            <div class="gov-fx-card gov-fx-nov">
+                <div class="gov-fx-name">${esc(f.novedades.titulo || 'Novedades consideradas')}</div>
+                <div class="gov-nov">${(f.novedades.items || []).map(n => `<span title="${esc(n.detalle || '')}">${esc(n.texto)}${n.detalle ? `<small>${esc(n.detalle)}</small>` : ''}</span>`).join('')}</div>
+                ${(f.novedades.codigos || []).length ? `<div class="gov-nov gov-nov-cod">${f.novedades.codigos.map(c => `<code>${esc(c)}</code>`).join('')}</div>` : ''}
+            </div>` : '';
+        return `
+            <section class="gov-fx">
+                <div class="gov-fx-head">
+                    <span class="gov-fx-tag">F\u00f3rmulas</span>
+                    <h4>${esc(f.titulo || 'F\u00f3rmulas')}</h4>
+                    ${(f.intro || []).map(p => `<p>${rich(p)}</p>`).join('')}
+                </div>
+                ${curva}${medidas}${nov}
+            </section>
+            <div class="gov-fx-sep"></div>`;
+    }
+
     function campo(titulo, valor){
         return valor ? `<div class="gov-campo"><span>${esc(titulo)}</span><div>${rich(valor)}</div></div>` : '';
     }
@@ -454,9 +506,10 @@
                 ${d.resumen_total ? `<tr class="gov-total"><td>Total</td><td>${barraTexto(d.resumen_total.definida)}</td><td>${barraTexto(d.resumen_total.cumple)}</td></tr>` : ''}</tbody></table>` : ''}`;
         }
         if(cual === 'como'){
+            const extra = GOV.extra[d.id] || {};
             const html = campo('Definici\u00f3n de negocio', d.definicion) + campo('F\u00f3rmula(s) de c\u00e1lculo', d.formula)
                 + campo('D\u00f3nde vive t\u00e9cnicamente', d.donde_vive) + campo('Dashboards / consumidores', d.consumidores);
-            return html || '<p class="gov-muted">Sin informaci\u00f3n registrada.</p>';
+            return (htmlFormulas(extra.formulas) + html) || '<p class="gov-muted">Sin informaci\u00f3n registrada.</p>';
         }
         if(cual === 'fuentes'){
             const fuentes = (d.fuentes || []).map(f => `
@@ -609,12 +662,13 @@
     async function iniciar(){
         if(!document.getElementById('governance')) return;
 
-        const [pol, dps] = await Promise.all([cargarJSON('policies.json'), cargarJSON('data-products.json')]);
+        const [pol, dps, extra] = await Promise.all([cargarJSON('policies.json'), cargarJSON('data-products.json'), cargarJSON('data-products-extra.json')]);
         GOV.temas = (pol && pol.temas) || [];
         GOV.politicas = (pol && pol.politicas) || [];
         GOV.dps = (dps && dps['data-products']) || [];
         GOV.defDP = dps && dps.definicion_data_product;
         GOV.generado = dps && dps.generado;
+        GOV.extra = (extra && extra['data-products']) || {};
 
         const cp = document.getElementById('govCountPoliticas');
         const cd = document.getElementById('govCountDataProducts');
