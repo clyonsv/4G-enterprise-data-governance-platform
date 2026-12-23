@@ -3954,3 +3954,56 @@ html[data-theme="light"] .docs-item:hover .docs-open{
         font-size:50px;
     }
 }
+
+/* ========================================= */
+/* LOGO 4G (arriba a la izquierda)           */
+/* ========================================= */
+/* Imagen del logo oficial sin la palabra ARCHITECTURE: version a color  */
+/* en modo claro y blanca en modo oscuro. Alineado con el contenido.     */
+
+.brand-4g{
+    position:absolute;
+    top:18px;
+    left:max(56px, 7%);
+    z-index:10;
+    display:block;
+    line-height:0;
+}
+
+.brand-4g img{
+    display:block;
+    width:auto;
+    height:46px;
+}
+
+.brand-4g-claro{
+    display:none !important;
+}
+
+html[data-theme="light"] .brand-4g-claro{
+    display:block !important;
+}
+
+html[data-theme="light"] .brand-4g-oscuro{
+    display:none !important;
+}
+
+/* Espacio arriba de la portada para que el logo no toque la etiqueta */
+@media(min-width:1101px){
+
+    .hero{
+        padding-top:96px;
+    }
+}
+
+@media(max-width:1100px){
+
+    .brand-4g{
+        top:16px;
+        left:24px;
+    }
+
+    .brand-4g img{
+        height:36px;
+    }
+}
