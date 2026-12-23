@@ -3395,6 +3395,11 @@ html[data-theme="light"] ::-webkit-scrollbar-track{
     letter-spacing:0.2px;
 }
 
+.hero-buttons a.hero-cta{
+    text-decoration:none;
+    font-family:inherit;
+    color:#fff;
+}
 .hero-cta-arrow{
     font-size:20px;
     line-height:1;

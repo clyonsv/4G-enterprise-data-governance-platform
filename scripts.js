@@ -1188,23 +1188,17 @@ async function renderAreas(){
 // =========================================
 // La URL vive en data.json ("open-platform-url").
 
-if(primaryButton){
+// El boton es un enlace normal (<a target="_blank">) con la URL ya escrita en index.html,
+// asi abre la pestana aunque data.json no haya cargado y ningun bloqueador de
+// ventanas emergentes lo detiene. Cuando data.json carga, se usa su URL.
 
-    primaryButton.addEventListener('click', () => {
+const openPlatformLink = document.getElementById('openPlatform');
 
-        const abrir = (data) => {
-            const url = data && data['open-platform-url'];
-            if(url) window.open(url, '_blank', 'noopener');
-        };
+if(openPlatformLink){
 
-        // Si data.json ya esta cargado, se abre en el mismo clic
-        // (asi el navegador no lo bloquea como ventana emergente).
-        if(pageData){
-            abrir(pageData);
-        } else {
-            getPageData().then(abrir);
-        }
-
+    getPageData().then(data => {
+        const url = data && data['open-platform-url'];
+        if(url) openPlatformLink.href = url;
     });
 
 }

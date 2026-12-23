@@ -108,6 +108,9 @@ if(data['open-platform-url'] === undefined){
     avisos.push('No hay "open-platform-url": el boton "Open Platform" no hara nada.');
 } else {
     revisarUrl(data['open-platform-url'], 'Boton "Open Platform"', 'open-platform-url');
+    const html = fs.existsSync(path.join(raiz, 'index.html')) ? fs.readFileSync(path.join(raiz, 'index.html'), 'utf8') : '';
+    const m = /id="openPlatform"\s+href="([^"]*)"/.exec(html);
+    if(m && m[1] !== data['open-platform-url']) avisos.push(`El boton "Open Platform" de index.html apunta a ${m[1]} y data.json a ${data['open-platform-url']}: al cargar la pagina se usa la de data.json, pero conviene igualar las dos.`);
 }
 
 // 3. Iconos: cada archivo debe existir en la carpeta icons/
