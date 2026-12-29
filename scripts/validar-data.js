@@ -182,8 +182,9 @@ docs.forEach((doc, i) => {
             `(opciones: ${Object.keys(idsDocAreas).join(', ')}). Ojo: mayusculas y minusculas cuentan.`
         );
     }
-    if(!/^\d{4}$/.test(String(doc.year === undefined ? '' : doc.year))){
-        errores.push(`${donde}: "year" debe ser un ano de 4 cifras, por ejemplo "2026".`);
+    const anios = Array.isArray(doc.year) ? doc.year : [doc.year === undefined ? '' : doc.year];
+    if(!anios.length || anios.some(a => !/^\d{4}$/.test(String(a)))){
+        errores.push(`${donde}: "year" debe ser un ano de 4 cifras, por ejemplo "2026", o una lista de anos, por ejemplo ["2026", "2027"].`);
     }
 });
 revisarIdsRepetidos(docs, 'governance-documents');

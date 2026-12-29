@@ -52,7 +52,7 @@
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/mflorez_4garchitecture_com_co/IQB9CmRoT6-hTo-u390MOq3FAVJnTCnPKnmcvD3e-WcMzx4?e=JqEgSU",
             "icon": "excel",
             "area": "architecture",
-            "year": "2026"
+            "year": ["2026", "2027"]
         },
         {
             "id": "4",
@@ -61,7 +61,7 @@
             "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/kcharris_4garchitecture_com_co/IQC9rLRuTGqfRoFC56dUE-RWAYuYAo7y39Fhijc_Wn0kLeE?e=nZqeXr",
             "icon": "excel",
             "area": "architecture",
-            "year": "2026"
+            "year": ["2026", "2027"]
         },
         {
             "id": "5",

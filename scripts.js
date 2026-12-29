@@ -907,9 +907,17 @@ function escribirResaltado(el, texto, q){
     el.append(texto.slice(0, inicio), mark, texto.slice(fin));
 }
 
+// "year" puede ser un ano ("2026") o una lista de anos (["2026", "2027"]) cuando
+// el mismo archivo se usa en varios anos.
+function aniosDoc(doc){
+    const y = doc.year;
+    if(y === undefined || y === null || y === '') return [];
+    return (Array.isArray(y) ? y : [y]).map(String).filter(Boolean);
+}
+
 function docCoincide(doc, filtros){
     if(filtros.area && doc.area !== filtros.area) return false;
-    if(filtros.year && String(doc.year) !== filtros.year) return false;
+    if(filtros.year && !aniosDoc(doc).includes(filtros.year)) return false;
     if(filtros.q){
         const texto = normalizarTexto(`${doc.title || ''} ${doc.description || ''}`);
         if(!texto.includes(filtros.q)) return false;
@@ -945,12 +953,12 @@ function crearFilaDocumento(doc, q){
 
     const meta = document.createElement('div');
     meta.className = 'docs-item-meta';
-    if(doc.year){
+    aniosDoc(doc).forEach(valor => {
         const anio = document.createElement('span');
         anio.className = 'docs-year';
-        anio.textContent = doc.year;
+        anio.textContent = valor;
         meta.appendChild(anio);
-    }
+    });
     const desc = document.createElement('span');
     escribirResaltado(desc, doc.description, q);
     meta.appendChild(desc);
@@ -1109,7 +1117,7 @@ async function renderDocuments(){
     try{
         const data = await getPageData();
         const docs = data['governance-documents'] || [];
-        const years = [...new Set(docs.map(d => d.year).filter(Boolean).map(String))].sort();
+        const years = [...new Set(docs.flatMap(aniosDoc))].sort();
 
         docsData = {
             icons: data.icons || {},
