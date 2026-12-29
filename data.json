@@ -143,6 +143,15 @@
             "icon": "excel",
             "area": "cms",
             "year": "2027"
+        },
+        {
+            "id": "14",
+            "title": "Seguimiento semanal 2027",
+            "description": "Consolidado comité viernes",
+            "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/mflorez_4garchitecture_com_co/cQqrWwjK3GuMSbKIfE0nwbZxEgUD36RVkgHNZyAnAzfUM_7JIA",
+            "icon": "excel",
+            "area": "corporativo",
+            "year": "2027"
         }
     ],
     "bis": [
