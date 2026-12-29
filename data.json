@@ -116,6 +116,33 @@
             "icon": "excel",
             "area": "eng",
             "year": "2027"
+        },
+        {
+            "id": "11",
+            "title": "GLA Proyeccion - 2027",
+            "description": "Archivo GLA. Incluye proyección, recursos, listas, etc",
+            "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/lsanchez_4garchitecture_com_co/cQqp6-Ra8PRqRYq7S7d3YanOEgUDsqiQmjfio20wMm8izZSu2A",
+            "icon": "excel",
+            "area": "glazing",
+            "year": "2027"
+        },
+        {
+            "id": "12",
+            "title": "CLA Proyeccion - 2027",
+            "description": "Archivo CLA. Incluye proyección, recursos, listas, etc",
+            "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/lsanchez_4garchitecture_com_co/cQqJDQ0VEgU_RaqW_bt4TVmuEgUDcSTEwzDffPrsgpXT_1XR8A",
+            "icon": "excel",
+            "area": "cladding",
+            "year": "2027"
+        },
+        {
+            "id": "13",
+            "title": "CMS Proyeccion - 2027",
+            "description": "Archivo CMS. Incluye proyección, recursos, listas, etc",
+            "url": "https://netorgft10660452-my.sharepoint.com/:x:/g/personal/lsanchez_4garchitecture_com_co/cQr3AUPk-M6gSqBXnMCYr1NFEgUDKlMxCgotIRoXuweAoUpasg",
+            "icon": "excel",
+            "area": "cms",
+            "year": "2027"
         }
     ],
     "bis": [
